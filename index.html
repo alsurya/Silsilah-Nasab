@@ -517,6 +517,33 @@
       color: var(--accent);
       margin-bottom: 3px;
       padding: 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .card-gender-tag {
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+
+    .card-gender-tag.is-male {
+      background: #e6eef7;
+      color: #2c4a6b;
+      border: 1px solid #c3d5e8;
+    }
+
+    .card-gender-tag.is-female {
+      background: #f8e9ee;
+      color: #7c354c;
+      border: 1px solid #e5c3ce;
     }
 
     .card-name {
@@ -709,7 +736,8 @@
       font-weight: 800;
     }
 
-    .form-group input {
+    .form-group input,
+    .form-group select {
       width: 100%;
       padding: 8px 10px;
       border: 1.5px solid #cbb799;
@@ -721,12 +749,14 @@
       font-family: inherit;
     }
 
-    .form-group input:focus {
+    .form-group input:focus,
+    .form-group select:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(122, 92, 58, 0.14);
     }
 
-    .form-group input.input-error {
+    .form-group input.input-error,
+    .form-group select.input-error {
       border-color: var(--danger);
       background: var(--danger-bg);
     }
@@ -1428,10 +1458,12 @@
         grid-template-columns: 1fr;
       }
       .form-group input,
+      .form-group select,
       .drawer-search-box input {
         font-size: 16px;
       }
-      .form-group input {
+      .form-group input,
+      .form-group select {
         padding: 10px 12px;
       }
       .modal-footer {
@@ -1567,7 +1599,7 @@
         <div class="drawer-nav-list" id="drawerKakekList"></div>
         <details class="drawer-details" id="drawerUpperDetails" style="margin-top:8px;">
           <summary>
-            <span>Leluhur Generasi Atas (Gen 3&ndash;6)</span>
+            <span>Leluhur Pria Atas (Gen 3&ndash;6)</span>
             <span id="drawerUpperCount" class="drawer-badge">0</span>
           </summary>
           <div class="drawer-nav-list" id="drawerUpperAncestorsList"></div>
@@ -1678,9 +1710,19 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="mRole">Peran / Sebutan</label>
-          <input type="text" id="mRole" placeholder="Contoh: Buyut / Anak (Saya)" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="mRole">Peran / Sebutan</label>
+            <input type="text" id="mRole" placeholder="Contoh: Buyut / Anak (Saya)" />
+          </div>
+          <div class="form-group">
+            <label for="mGender">Jenis Kelamin</label>
+            <select id="mGender">
+              <option value="">Belum ditentukan</option>
+              <option value="Pria">Pria</option>
+              <option value="Wanita">Wanita</option>
+            </select>
+          </div>
         </div>
 
         <div class="form-group">
@@ -1760,6 +1802,8 @@
         <div id="infoPopoverName" class="info-popover-name serif"></div>
       </div>
       <div class="info-popover-grid">
+        <div class="info-popover-label">Jenis Kelamin</div>
+        <div class="info-popover-val" id="infoPopoverGender"></div>
         <div class="info-popover-label">Lahir</div>
         <div class="info-popover-val" id="infoPopoverBirth"></div>
         <div class="info-popover-label">Wafat</div>
@@ -1780,55 +1824,56 @@
 
     const exampleData = {
       g6: [
-        { role: 'Leluhur 6', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Leluhur 6', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Leluhur 6', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Leluhur 6', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Leluhur 6', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Leluhur 6', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Leluhur 6', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Leluhur 6', name: '', birth: '', death: '', father: '', mother: '' }
+        { role: 'Leluhur 6', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Leluhur 6', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Leluhur 6', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Leluhur 6', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Leluhur 6', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Leluhur 6', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Leluhur 6', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Leluhur 6', gender: '', name: '', birth: '', death: '', father: '', mother: '' }
       ],
       g5: [
-        { role: 'Wareng', name: 'R Alma', birth: '', death: '', father: '', mother: '' },
-        { role: 'Wareng', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Wareng', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Wareng', name: '', birth: '', death: '', father: '', mother: '' }
+        { role: 'Wareng', gender: 'Pria', name: 'R Alma', birth: '', death: '', father: '', mother: '' },
+        { role: 'Wareng', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Wareng', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Wareng', gender: '', name: '', birth: '', death: '', father: '', mother: '' }
       ],
       g4: [
-        { role: 'Canggah', name: 'R Jeol', birth: '', death: '', father: 'R Alma', mother: '' },
-        { role: 'Canggah', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Canggah', name: 'R Kahpi', birth: '', death: '', father: '', mother: '' },
-        { role: 'Canggah', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Canggah', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Canggah', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Canggah', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Canggah', name: '', birth: '', death: '', father: '', mother: '' }
+        { role: 'Canggah', gender: 'Pria', name: 'R Jeol', birth: '', death: '', father: 'R Alma', mother: '' },
+        { role: 'Canggah', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Canggah', gender: 'Pria', name: 'R Kahpi', birth: '', death: '', father: '', mother: '' },
+        { role: 'Canggah', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Canggah', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Canggah', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Canggah', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Canggah', gender: '', name: '', birth: '', death: '', father: '', mother: '' }
       ],
       g3: [
-        { role: 'Buyut / Moyang', name: 'R Parna', birth: '', death: '', father: 'R Jeol', mother: '' },
-        { role: 'Buyut / Moyang', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Buyut / Moyang', name: 'Kiai Syamsudin', birth: '', death: '', father: 'R Kahpi', mother: '' },
-        { role: 'Buyut / Moyang', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Buyut / Moyang', name: 'Halili', birth: '', death: '', father: '', mother: '' },
-        { role: 'Buyut / Moyang', name: '', birth: '', death: '', father: '', mother: '' },
-        { role: 'Buyut / Moyang', name: 'R Tokir Natakusumah', birth: '', death: '', father: '', mother: '' },
-        { role: 'Buyut / Moyang', name: '', birth: '', death: '', father: '', mother: '' }
+        { role: 'Buyut / Moyang', gender: 'Pria', name: 'R Parna', birth: '', death: '', father: 'R Jeol', mother: '' },
+        { role: 'Buyut / Moyang', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Buyut / Moyang', gender: 'Pria', name: 'Kiai Syamsudin', birth: '', death: '', father: 'R Kahpi', mother: '' },
+        { role: 'Buyut / Moyang', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Buyut / Moyang', gender: 'Pria', name: 'Halili', birth: '', death: '', father: '', mother: '' },
+        { role: 'Buyut / Moyang', gender: '', name: '', birth: '', death: '', father: '', mother: '' },
+        { role: 'Buyut / Moyang', gender: 'Pria', name: 'R Tokir Natakusumah', birth: '', death: '', father: '', mother: '' },
+        { role: 'Buyut / Moyang', gender: '', name: '', birth: '', death: '', father: '', mother: '' }
       ],
       g2: [
-        { role: 'Kakek dari Ayah', name: 'Bpk. Aid', birth: '', death: '', father: 'R Parna', mother: '' },
-        { role: 'Nenek dari Ayah', name: 'Ma Oneh', birth: '', death: '', father: 'Kiai Syamsudin', mother: '' },
-        { role: 'Kakek dari Ibu', name: 'R Soeryapoetra', birth: '', death: '', father: 'Halili', mother: '' },
-        { role: 'Nenek dari Ibu', name: 'N Y R Romlah', birth: '', death: '', father: 'R Tokir Natakusumah', mother: '' }
+        { role: 'Kakek dari Ayah', gender: 'Pria', name: 'Bpk. Aid', birth: '', death: '', father: 'R Parna', mother: '' },
+        { role: 'Nenek dari Ayah', gender: 'Wanita', name: 'Ma Oneh', birth: '', death: '', father: 'Kiai Syamsudin', mother: '' },
+        { role: 'Kakek dari Ibu', gender: 'Pria', name: 'R Soeryapoetra', birth: '', death: '', father: 'Halili', mother: '' },
+        { role: 'Nenek dari Ibu', gender: 'Wanita', name: 'N Y R Romlah', birth: '', death: '', father: 'R Tokir Natakusumah', mother: '' }
       ],
       g1: [
-        { role: 'Ayah', name: 'Wahyu Aida Kusuma', birth: '', death: '', father: 'Bpk. Aid', mother: 'Ma Oneh' },
-        { role: 'Ibu', name: 'Rd Yeni sariningsih Soeryaputri', birth: '', death: '', father: 'R Soeryapoetra', mother: 'N Y R Romlah' }
+        { role: 'Ayah', gender: 'Pria', name: 'Wahyu Aida Kusuma', birth: '', death: '', father: 'Bpk. Aid', mother: 'Ma Oneh' },
+        { role: 'Ibu', gender: 'Wanita', name: 'Rd Yeni sariningsih Soeryaputri', birth: '', death: '', father: 'R Soeryapoetra', mother: 'N Y R Romlah' }
       ],
       descendants: [
         {
           id: 'd_root_1',
           role: 'Anak (Saya)',
+          gender: 'Pria',
           name: 'Nama Saya',
           birth: '',
           death: '',
@@ -1858,6 +1903,26 @@
       g1: { gen: 'Generasi 1', title: 'Orang Tua', colsClass: 'cols-2', wideThreshold: 2 }
     };
 
+    function normalizeGenderValue(val) {
+      const v = String(val || '').trim().toLowerCase();
+      if (v === 'pria' || v === 'laki-laki' || v === 'l' || v === 'male') return 'Pria';
+      if (v === 'wanita' || v === 'perempuan' || v === 'p' || v === 'female') return 'Wanita';
+      return '';
+    }
+
+    function inferGenderFromRole(role) {
+      const r = String(role || '').trim().toLowerCase();
+      if (!r) return '';
+      if (/\b(nenek|ibu|nyai|putri|istri|perempuan|wanita)\b/.test(r)) return 'Wanita';
+      if (/\b(kakek|ayah|bapak|bpk|aki|kyai|kiai|suami|pria|laki)\b/.test(r)) return 'Pria';
+      return '';
+    }
+
+    function getMemberGender(item) {
+      if (!item) return '';
+      return normalizeGenderValue(item.gender) || inferGenderFromRole(item.role);
+    }
+
     let data = loadData();
     let viewRoot = null;
     let hiddenG2Indices = new Set();
@@ -1873,8 +1938,19 @@
           parsed[k] = parsed[k] ? Object.values(parsed[k]) : [];
         }
       });
+      ['g6', 'g5', 'g4', 'g3', 'g2', 'g1'].forEach(k => {
+        parsed[k].forEach(item => {
+          if (!item) return;
+          const g = normalizeGenderValue(item.gender);
+          if (g) item.gender = g;
+          else if ((item.name || '').trim()) item.gender = inferGenderFromRole(item.role);
+          else item.gender = '';
+        });
+      });
       function normalizeChildren(list) {
         (list || []).forEach(n => {
+          const g = normalizeGenderValue(n.gender);
+          n.gender = g || ((n.name || '').trim() ? inferGenderFromRole(n.role) : '');
           if (!n.children) n.children = [];
           else if (!Array.isArray(n.children)) n.children = Object.values(n.children);
           normalizeChildren(n.children);
@@ -2212,6 +2288,7 @@
       }
 
       setPopoverField('infoPopoverName', member.name, 'Nama belum diisi');
+      setPopoverField('infoPopoverGender', getMemberGender(member), 'Belum diisi');
       setPopoverField('infoPopoverBirth', member.birth, 'Belum diisi');
       const deathText = (member.death && member.death.trim())
         ? member.death.trim()
@@ -2224,6 +2301,13 @@
       positionInfoPopover();
     }
 
+    function renderGenderBadge(item) {
+      const g = getMemberGender(item);
+      if (!g) return '';
+      const cls = g === 'Pria' ? 'is-male' : 'is-female';
+      return `<span class="card-gender-tag ${cls}">${escapeHtml(g)}</span>`;
+    }
+
     function renderAncestorCard(groupKey, idx, item) {
       const hasName = item.name && item.name.trim() !== '';
       const dates = formatDates(item);
@@ -2233,7 +2317,7 @@
           <button type="button" class="card-info-btn" onclick="toggleInfoPopover(event, this)" aria-label="Lihat detail anggota" aria-expanded="false" title="Detail informasi anggota">i</button>
           <div>
             ${renderCardPhoto(item)}
-            <div class="card-role">${escapeHtml(item.role || 'Leluhur')}</div>
+            <div class="card-role"><span>${escapeHtml(item.role || 'Leluhur')}</span>${renderGenderBadge(item)}</div>
             <div class="card-name serif ${hasName ? '' : 'empty'}">${hasName ? escapeHtml(item.name) : '.................'}</div>
             ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
           </div>
@@ -2255,7 +2339,7 @@
             <button type="button" class="card-info-btn" onclick="toggleInfoPopover(event, this)" aria-label="Lihat detail anggota" aria-expanded="false" title="Detail informasi anggota">i</button>
             <div>
               ${renderCardPhoto(node)}
-              <div class="card-role">${escapeHtml(node.role || 'Keturunan')}</div>
+              <div class="card-role"><span>${escapeHtml(node.role || 'Keturunan')}</span>${renderGenderBadge(node)}</div>
               <div class="card-name serif">${escapeHtml(node.name || '.................')}</div>
               ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
             </div>
@@ -2652,7 +2736,10 @@
 
       const validHidden = new Set();
       hiddenG2Indices.forEach(idx => {
-        if (g2List[idx] && norm(g2List[idx].name)) validHidden.add(idx);
+        const item = g2List[idx];
+        if (item && norm(item.name) && getMemberGender(item) === 'Pria') {
+          validHidden.add(idx);
+        }
       });
       hiddenG2Indices = validHidden;
 
@@ -2667,16 +2754,11 @@
         return { tierEntries, descendants: descList };
       }
 
-      const allNamedG2 = new Set(g2List.map(item => norm(item.name)).filter(Boolean));
-      const g2Entries = [];
-      const visibleG2Names = new Set();
+      const hiddenG2Names = new Set();
       g2List.forEach((item, idx) => {
         const nm = norm(item.name);
-        if (nm && hiddenG2Indices.has(idx)) return;
-        g2Entries.push({ item, idx });
-        if (nm) visibleG2Names.add(nm);
+        if (nm && hiddenG2Indices.has(idx)) hiddenG2Names.add(nm);
       });
-      tierEntries.g2 = g2Entries;
 
       const allNamedG1 = new Set(g1List.map(item => norm(item.name)).filter(Boolean));
       const g1Entries = [];
@@ -2684,13 +2766,28 @@
       g1List.forEach((item, idx) => {
         const fn = norm(item.father);
         const mn = norm(item.mother);
-        const linksToG2 = (fn && allNamedG2.has(fn)) || (mn && allNamedG2.has(mn));
-        const hasVisibleG2Parent = (fn && visibleG2Names.has(fn)) || (mn && visibleG2Names.has(mn));
-        if (linksToG2 && !hasVisibleG2Parent) return;
+        const hasHiddenKakekParent = (fn && hiddenG2Names.has(fn)) || (mn && hiddenG2Names.has(mn));
+        if (hasHiddenKakekParent) return;
         g1Entries.push({ item, idx });
         if (norm(item.name)) visibleG1Names.add(norm(item.name));
       });
       tierEntries.g1 = g1Entries;
+
+      // Also hide non-Pria (Nenek) in Gen 2 if all of her Gen 1 children were hidden by an unchecked Kakek
+      const g2Entries = [];
+      g2List.forEach((item, idx) => {
+        const nm = norm(item.name);
+        if (nm && hiddenG2Indices.has(idx)) return;
+        if (nm && getMemberGender(item) !== 'Pria') {
+          const allChildrenOfHer = g1List.filter(c => norm(c.father) === nm || norm(c.mother) === nm);
+          if (allChildrenOfHer.length > 0) {
+            const visibleChildrenOfHer = g1Entries.filter(({ item: c }) => norm(c.father) === nm || norm(c.mother) === nm);
+            if (visibleChildrenOfHer.length === 0) return;
+          }
+        }
+        g2Entries.push({ item, idx });
+      });
+      tierEntries.g2 = g2Entries;
 
       const visibleDesc = descList.filter(node => {
         const fn = norm(node.father);
@@ -2924,13 +3021,13 @@
       if (kakekWrap) {
         const g2Named = (data.g2 || [])
           .map((item, idx) => ({ item, idx }))
-          .filter(({ item }) => (item.name || '').trim() !== '');
+          .filter(({ item }) => (item.name || '').trim() !== '' && getMemberGender(item) === 'Pria');
 
         const checkedCount = g2Named.filter(({ idx }) => !hiddenG2Indices.has(idx)).length;
         if (kakekVisCount) kakekVisCount.textContent = `${checkedCount}/${g2Named.length}`;
 
         if (g2Named.length === 0) {
-          kakekWrap.innerHTML = '<div class="drawer-empty-note">Belum ada nama pada Generasi 2 (Kakek &amp; Nenek).</div>';
+          kakekWrap.innerHTML = '<div class="drawer-empty-note">Belum ada Kakek (Pria) pada Generasi 2.</div>';
         } else {
           kakekWrap.innerHTML = g2Named.map(({ item, idx }) => {
             const isActive = viewRoot && viewRoot.groupKey === 'g2' && viewRoot.idx === idx;
@@ -2945,7 +3042,7 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c-3.5 0-6-2.5-6-6a6 6 0 0 1 12 0c0 3.5-2.5 6-6 6Z"/></svg>
                   <span class="drawer-item-meta">
                     <span>${escapeHtml(item.name)}</span>
-                    <span class="drawer-item-sub">${escapeHtml(item.role || 'Kakek / Nenek')}</span>
+                    <span class="drawer-item-sub">${escapeHtml(item.role || 'Kakek')}</span>
                   </span>
                   <span class="drawer-badge">${branchCount} turunan</span>
                 </button>
@@ -2961,14 +3058,14 @@
         const upperItems = [];
         ['g3', 'g4', 'g5', 'g6'].forEach(key => {
           (data[key] || []).forEach((item, idx) => {
-            if ((item.name || '').trim() !== '') {
+            if ((item.name || '').trim() !== '' && getMemberGender(item) === 'Pria') {
               upperItems.push({ key, idx, item });
             }
           });
         });
         if (upperCountEl) upperCountEl.textContent = String(upperItems.length);
         if (upperItems.length === 0) {
-          upperWrap.innerHTML = '<div class="drawer-empty-note">Belum ada nama pada Generasi 3&ndash;6.</div>';
+          upperWrap.innerHTML = '<div class="drawer-empty-note">Belum ada leluhur Pria pada Generasi 3&ndash;6.</div>';
         } else {
           upperWrap.innerHTML = upperItems.map(({ key, idx, item }) => {
             const isActive = viewRoot && viewRoot.groupKey === key && viewRoot.idx === idx;
@@ -3138,6 +3235,7 @@
       document.getElementById('mGroup').value = groupKey;
       document.getElementById('mIndex').value = idx;
       document.getElementById('mRole').value = item.role || '';
+      document.getElementById('mGender').value = getMemberGender(item);
       document.getElementById('mName').value = item.name || '';
       document.getElementById('mBirth').value = item.birth || '';
       document.getElementById('mDeath').value = item.death || '';
@@ -3159,11 +3257,12 @@
       document.getElementById('mMode').value = info.target === 'descendants' ? 'add-gen0' : 'add-anc';
       document.getElementById('mTargetGroup').value = info.target;
       document.getElementById('mRole').value = info.label;
+      document.getElementById('mGender').value = '';
       document.getElementById('mName').value = '';
       document.getElementById('mBirth').value = '';
       document.getElementById('mDeath').value = '';
 
-      const isIbu = (parent.role || '').toLowerCase().includes('ibu') || (parent.role || '').toLowerCase().includes('nenek');
+      const isIbu = getMemberGender(parent) === 'Wanita';
       if (groupKey === 'g1') {
         document.getElementById('mFather').value = (data.g1[0] && data.g1[0].name) || '';
         document.getElementById('mMother').value = (data.g1[1] && data.g1[1].name) || '';
@@ -3185,11 +3284,13 @@
       document.getElementById('mMode').value = 'add-desc';
       document.getElementById('mParentId').value = parentId;
       document.getElementById('mRole').value = 'Anak';
+      document.getElementById('mGender').value = '';
       document.getElementById('mName').value = '';
       document.getElementById('mBirth').value = '';
       document.getElementById('mDeath').value = '';
-      document.getElementById('mFather').value = parent.name || '';
-      document.getElementById('mMother').value = '';
+      const isIbu = getMemberGender(parent) === 'Wanita';
+      document.getElementById('mFather').value = isIbu ? '' : (parent.name || '');
+      document.getElementById('mMother').value = isIbu ? (parent.name || '') : '';
       document.getElementById('memberModal').classList.add('active');
       document.getElementById('mName').focus();
     }
@@ -3204,6 +3305,7 @@
       document.getElementById('mMode').value = 'edit-desc';
       document.getElementById('mNodeId').value = nodeId;
       document.getElementById('mRole').value = node.role || '';
+      document.getElementById('mGender').value = getMemberGender(node);
       document.getElementById('mName').value = node.name || '';
       document.getElementById('mBirth').value = node.birth || '';
       document.getElementById('mDeath').value = node.death || '';
@@ -3230,6 +3332,7 @@
 
       const mode = document.getElementById('mMode').value;
       const role = document.getElementById('mRole').value.trim();
+      const gender = normalizeGenderValue(document.getElementById('mGender').value) || inferGenderFromRole(role);
       const name = document.getElementById('mName').value.trim();
       const birth = document.getElementById('mBirth').value.trim();
       const death = document.getElementById('mDeath').value.trim();
@@ -3252,16 +3355,16 @@
       if (mode === 'edit-anc') {
         const g = document.getElementById('mGroup').value;
         const idx = Number(document.getElementById('mIndex').value);
-        data[g][idx] = { role, name, birth, death, father, mother, photo };
+        data[g][idx] = { role, gender, name, birth, death, father, mother, photo };
         showToast(`Data "${name}" berhasil diperbarui!`);
       } else if (mode === 'add-anc') {
         const tg = document.getElementById('mTargetGroup').value;
-        data[tg].push({ role, name, birth, death, father, mother, photo });
+        data[tg].push({ role, gender, name, birth, death, father, mother, photo });
         showToast(`Cabang "${name}" ditambahkan ke ${tg.toUpperCase()}!`);
       } else if (mode === 'add-gen0') {
         data.descendants.push({
           id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          role, name, birth, death, father, mother, photo, children: []
+          role, gender, name, birth, death, father, mother, photo, children: []
         });
         showToast(`"${name}" ditambahkan ke Generasi 0!`);
       } else if (mode === 'add-desc') {
@@ -3271,7 +3374,7 @@
           if (!p.children) p.children = [];
           p.children.push({
             id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            role, name, birth, death, father, mother, photo, children: []
+            role, gender, name, birth, death, father, mother, photo, children: []
           });
           showToast(`Anak "${name}" berhasil ditambahkan!`);
         }
@@ -3279,7 +3382,7 @@
         const nid = document.getElementById('mNodeId').value;
         const n = findDesc(data.descendants, nid);
         if (n) {
-          n.role = role; n.name = name; n.birth = birth;
+          n.role = role; n.gender = gender; n.name = name; n.birth = birth;
           n.death = death; n.father = father; n.mother = mother;
           n.photo = photo;
           showToast(`Data "${name}" berhasil diperbarui!`);
