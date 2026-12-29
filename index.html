@@ -66,9 +66,36 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
     }
 
+    .header-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 300px;
+    }
+
+    .hamburger-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      flex-shrink: 0;
+      border-radius: 9px;
+      border: 1.5px solid var(--gold);
+      background: rgba(255, 253, 248, 0.1);
+      color: #f4e2bc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hamburger-btn:hover {
+      background: rgba(197, 160, 89, 0.24);
+      color: #fff;
+    }
+
     .brand {
       min-width: 0;
-      flex: 1 1 280px;
+      flex: 1;
     }
 
     .brand h1 {
@@ -969,6 +996,274 @@
       padding-top: 16px;
     }
 
+    /* Navigation Drawer (Sidebar) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 17, 10, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 250;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .nav-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(320px, 86vw);
+      background: #fffdf8;
+      border-right: 2px solid var(--gold);
+      box-shadow: 10px 0 32px rgba(28, 19, 10, 0.28);
+      z-index: 260;
+      transform: translateX(-104%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding-left: env(safe-area-inset-left);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      background: linear-gradient(135deg, #3e2d1c 0%, #2a1e12 100%);
+      color: #f4e2bc;
+      padding: max(14px, env(safe-area-inset-top)) 16px 14px;
+      border-bottom: 2.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f4e2bc;
+      line-height: 1.2;
+    }
+
+    .drawer-sub {
+      font-size: 0.72rem;
+      color: #d8c6a6;
+      margin-top: 2px;
+    }
+
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid rgba(197, 160, 89, 0.65);
+      background: rgba(255, 253, 248, 0.08);
+      color: #f4e2bc;
+      font-size: 1.35rem;
+      line-height: 1;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .drawer-close:hover {
+      background: rgba(197, 160, 89, 0.26);
+      color: #fff;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-section-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      margin-bottom: 7px;
+      padding: 0 4px;
+    }
+
+    .drawer-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #e2d5be;
+      background: #faf5eb;
+      color: var(--ink);
+      font-size: 0.83rem;
+      font-weight: 600;
+      gap: 10px;
+      white-space: normal;
+      line-height: 1.3;
+    }
+
+    .drawer-item:hover {
+      background: #f1e6d2;
+      border-color: var(--gold);
+    }
+
+    .drawer-item.active {
+      background: #efe0c1;
+      border-color: var(--accent);
+      color: #2f2012;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .drawer-item svg {
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .drawer-item-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .drawer-item-sub {
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .drawer-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e9dec9;
+      color: #5b4125;
+      flex-shrink: 0;
+    }
+
+    .drawer-search-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1.5px solid #cbb799;
+      border-radius: 8px;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+    }
+
+    .drawer-search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122, 92, 58, 0.14);
+    }
+
+    .drawer-search-box input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--ink);
+      padding: 5px 2px;
+    }
+
+    .drawer-search-clear {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 2px 6px;
+      font-size: 1rem;
+      line-height: 1;
+      border-radius: 5px;
+    }
+
+    .drawer-search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .drawer-empty-note {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      padding: 6px 4px;
+      font-style: italic;
+    }
+
+    .drawer-details summary {
+      cursor: pointer;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 6px 4px;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .drawer-details[open] summary {
+      margin-bottom: 6px;
+    }
+
+    .chart-focus-banner {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f4ebd8;
+      border: 1px solid var(--gold);
+      font-size: 0.78rem;
+      color: var(--ink);
+    }
+
+    .card.card-highlight {
+      border-color: var(--gold-dark) !important;
+      box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.45), 0 8px 22px rgba(62, 46, 30, 0.22) !important;
+      animation: cardPulseHighlight 2.2s ease;
+    }
+
+    @keyframes cardPulseHighlight {
+      0% { transform: scale(1); }
+      20% { transform: scale(1.04); }
+      45% { transform: scale(1); }
+      70% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
     /* Responsive: Tablet, Smartphone & iPhone */
     @media (max-width: 900px) {
       header {
@@ -1080,8 +1375,11 @@
       .form-row {
         grid-template-columns: 1fr;
       }
-      .form-group input {
+      .form-group input,
+      .drawer-search-box input {
         font-size: 16px;
+      }
+      .form-group input {
         padding: 10px 12px;
       }
       .modal-footer {
@@ -1119,6 +1417,9 @@
     @media print {
       header,
       .info-bar,
+      .drawer-backdrop,
+      .nav-drawer,
+      .chart-focus-banner button,
       .card-actions,
       .card-info-btn,
       .info-popover,
@@ -1165,11 +1466,97 @@
 </head>
 <body>
 
+  <!-- Navigation Drawer Backdrop & Sidebar -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeNavDrawer()" aria-hidden="true"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-label="Menu Navigasi Silsilah" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title serif">Menu Silsilah</div>
+        <div class="drawer-sub">Navigasi &amp; Daftar Kakek</div>
+      </div>
+      <button type="button" class="drawer-close" id="drawerCloseBtn" onclick="closeNavDrawer()" aria-label="Tutup menu">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="drawer-section-title">Navigasi Utama</div>
+        <div class="drawer-nav-list">
+          <button type="button" class="drawer-item active" id="navFullTreeBtn" onclick="selectFullTreeView()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v6"/><path d="M6 15v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="15" width="7" height="5" rx="1"/><rect x="15" y="15" width="7" height="5" rx="1"/></svg>
+            <span class="drawer-item-meta">
+              <span>Pohon Silsilah</span>
+              <span class="drawer-item-sub">Tampilkan semua 7 generasi</span>
+            </span>
+          </button>
+          <button type="button" class="drawer-item" id="navSearchFocusBtn" onclick="focusDrawerSearch()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="drawer-item-meta">
+              <span>Cari Nama</span>
+              <span class="drawer-item-sub">Lompat ke anggota keluarga</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div id="drawerSearchSection">
+        <div class="drawer-section-title">Cari Nama Anggota</div>
+        <div class="drawer-search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="drawerSearchInput" placeholder="Ketik nama anggota..." oninput="renderDrawerSearchResults()" autocomplete="off" />
+          <button type="button" class="drawer-search-clear" id="drawerSearchClearBtn" onclick="clearDrawerSearch()" aria-label="Hapus pencarian" style="display:none;">&times;</button>
+        </div>
+        <div class="drawer-search-results" id="drawerSearchResults"></div>
+      </div>
+
+      <div>
+        <div class="drawer-section-title">Pohon Silsilah Daftar Kakek (Gen 2)</div>
+        <div class="drawer-nav-list" id="drawerKakekList"></div>
+        <details class="drawer-details" id="drawerUpperDetails" style="margin-top:8px;">
+          <summary>
+            <span>Leluhur Generasi Atas (Gen 3&ndash;6)</span>
+            <span id="drawerUpperCount" class="drawer-badge">0</span>
+          </summary>
+          <div class="drawer-nav-list" id="drawerUpperAncestorsList"></div>
+        </details>
+      </div>
+
+      <div>
+        <div class="drawer-section-title">Data &amp; Cetak</div>
+        <div class="drawer-nav-list">
+          <button type="button" class="drawer-item" onclick="exportJSON(); closeNavDrawer();">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export JSON</span>
+          </button>
+          <button type="button" class="drawer-item" onclick="triggerImportJSON()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Import JSON</span>
+          </button>
+          <button type="button" class="drawer-item" onclick="printChartFromDrawer()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Cetak / PDF</span>
+          </button>
+          <button type="button" class="drawer-item" onclick="resetToExample(); closeNavDrawer();">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Reset Contoh</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
   <!-- Header -->
   <header>
-    <div class="brand">
-      <h1 class="serif">Silsilah 7 Generasi: Anak (Saya) hingga Udeg-Udeg / Gantung Siwur</h1>
-      <p>Poster Silsilah Keluarga Klasik &bull; Tombol <strong>+</strong> Tambah Anak di Semua Generasi &bull; Garis Nasab Fleksibel &amp; Konsisten</p>
+    <div class="header-main">
+      <button type="button" class="hamburger-btn" id="menuToggleBtn" onclick="toggleNavDrawer()" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navDrawer" title="Buka Menu">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="brand">
+        <h1 class="serif">Silsilah 7 Generasi: Anak (Saya) hingga Udeg-Udeg / Gantung Siwur</h1>
+        <p>Poster Silsilah Keluarga Klasik &bull; Tombol <strong>+</strong> Tambah Anak di Semua Generasi &bull; Garis Nasab Fleksibel &amp; Konsisten</p>
+      </div>
     </div>
     <div class="toolbar">
       <button type="button" class="btn-light" onclick="resetToExample()">Reset Contoh</button>
@@ -1412,7 +1799,18 @@
       g1: { target: 'descendants', label: 'Anak' }
     };
 
+    const TIER_ORDER = ['g6', 'g5', 'g4', 'g3', 'g2', 'g1'];
+    const TIER_META = {
+      g6: { gen: 'Generasi 6', title: 'Udeg-Udeg (Leluhur 6)', colsClass: 'cols-8', wideThreshold: 8 },
+      g5: { gen: 'Generasi 5', title: 'Wareng (Leluhur 5)', colsClass: 'cols-4', wideThreshold: 4 },
+      g4: { gen: 'Generasi 4', title: 'Canggah (Leluhur 4)', colsClass: 'cols-8', wideThreshold: 8 },
+      g3: { gen: 'Generasi 3', title: 'Buyut (Leluhur 3)', colsClass: 'cols-8', wideThreshold: 8 },
+      g2: { gen: 'Generasi 2', title: 'Kakek & Nenek', colsClass: 'cols-4', wideThreshold: 4 },
+      g1: { gen: 'Generasi 1', title: 'Orang Tua', colsClass: 'cols-2', wideThreshold: 2 }
+    };
+
     let data = loadData();
+    let viewRoot = null;
     let pendingDelete = null;
     let currentPhotoData = '';
     let isCompressingPhoto = false;
@@ -2059,9 +2457,12 @@
           ? Array.from(chart.querySelectorAll('[data-desc-root="1"]'))
           : Array.from(chart.querySelectorAll(`[data-node-group="${childKey}"]`));
 
-        const pItems = data[parentKey] || [];
-        const cItems = childKey === 'descendants' ? (data.descendants || []) : (data[childKey] || []);
         if (pEls.length === 0 || cEls.length === 0) return;
+
+        const pItems = pEls.map(el => (data[parentKey] || [])[Number(el.dataset.nodeIdx)] || {});
+        const cItems = childKey === 'descendants'
+          ? cEls.map(el => findDesc(data.descendants, el.dataset.descId) || {})
+          : cEls.map(el => (data[childKey] || [])[Number(el.dataset.nodeIdx)] || {});
 
         const pRects = pEls.map(getCardRect);
         const cRects = cEls.map(getCardRect);
@@ -2102,8 +2503,9 @@
 
       function drawDescTree(list) {
         (list || []).forEach(node => {
+          const pEl = chart.querySelector(`[data-desc-id="${CSS.escape(node.id)}"]`);
+          if (!pEl) return;
           if (node.children && node.children.length > 0) {
-            const pEl = chart.querySelector(`[data-desc-id="${CSS.escape(node.id)}"]`);
             const pRect = getCardRect(pEl);
             const cRects = node.children
               .map(ch => getCardRect(chart.querySelector(`[data-desc-id="${CSS.escape(ch.id)}"]`)))
@@ -2141,122 +2543,424 @@
       });
     }
 
+    function getFocusedTreeSubset(root) {
+      if (!root || !TIER_ORDER.includes(root.groupKey)) return null;
+      const list = data[root.groupKey] || [];
+      const rootItem = list[root.idx];
+      if (!rootItem) return null;
+
+      const norm = s => String(s || '').trim().toLowerCase();
+      const startTierIdx = TIER_ORDER.indexOf(root.groupKey);
+      const tiersMap = {};
+      tiersMap[root.groupKey] = [{ item: rootItem, idx: root.idx }];
+
+      let activeParentNames = new Set();
+      if (norm(rootItem.name)) activeParentNames.add(norm(rootItem.name));
+
+      for (let t = startTierIdx + 1; t < TIER_ORDER.length; t++) {
+        const key = TIER_ORDER[t];
+        const items = data[key] || [];
+        const matched = [];
+        const nextParentNames = new Set();
+        items.forEach((item, idx) => {
+          const fn = norm(item.father);
+          const mn = norm(item.mother);
+          if ((fn && activeParentNames.has(fn)) || (mn && activeParentNames.has(mn))) {
+            matched.push({ item, idx });
+            if (norm(item.name)) nextParentNames.add(norm(item.name));
+          }
+        });
+        tiersMap[key] = matched;
+        activeParentNames = nextParentNames;
+      }
+
+      const descendants = (data.descendants || []).filter(node => {
+        const fn = norm(node.father);
+        const mn = norm(node.mother);
+        return (fn && activeParentNames.has(fn)) || (mn && activeParentNames.has(mn));
+      });
+
+      return { rootItem, startTierIdx, tiersMap, descendants };
+    }
+
+    function countBranchMembers(groupKey, idx) {
+      const sub = getFocusedTreeSubset({ groupKey, idx });
+      if (!sub) return 0;
+      let total = 0;
+      for (let t = sub.startTierIdx + 1; t < TIER_ORDER.length; t++) {
+        total += (sub.tiersMap[TIER_ORDER[t]] || []).length;
+      }
+      total += countDescendants(sub.descendants);
+      return total;
+    }
+
+    function renderTierSection(key, entries) {
+      const meta = TIER_META[key];
+      const gridClass = entries.length > meta.wideThreshold ? 'nodes-row-wide' : `nodes-grid ${meta.colsClass}`;
+      return `
+        <div class="level-row tier-row">
+          <div class="level-label">
+            <div class="level-dot"></div>
+            <div><strong>${escapeHtml(meta.gen)}:</strong><span>${escapeHtml(meta.title)}</span></div>
+          </div>
+          <div class="${gridClass}">
+            ${entries.map(({ item, idx }) => renderAncestorCard(key, idx, item)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderChart() {
       const chart = document.getElementById('chart');
+      let focused = null;
+      if (viewRoot) {
+        focused = getFocusedTreeSubset(viewRoot);
+        if (!focused) viewRoot = null;
+      }
+
+      let bodySections = '';
+      let headerTitle = 'POHON SILSILAH 7 GENERASI';
+      let headerSub = 'Dari Generasi 0 (Anak / Saya &amp; Keturunan) hingga Generasi 7 (Udeg-Udeg / Gantung Siwur)';
+      let focusBannerHtml = '';
+
+      if (focused) {
+        const rootMeta = TIER_META[viewRoot.groupKey];
+        const rootLabel = (focused.rootItem.name || '').trim() || focused.rootItem.role || rootMeta.title;
+        headerTitle = `POHON SILSILAH: ${escapeHtml(rootLabel.toUpperCase())}`;
+        headerSub = `Menampilkan silsilah mulai dari ${escapeHtml(rootMeta.gen)} (${escapeHtml(rootMeta.title)}) di paling atas hingga keturunan`;
+        focusBannerHtml = `
+          <div class="chart-focus-banner">
+            <span>Fokus: <strong>${escapeHtml(rootLabel)}</strong> (${escapeHtml(rootMeta.gen)})</span>
+            <button type="button" class="btn-light btn-sm" onclick="selectFullTreeView()">Tampilkan Semua 7 Generasi</button>
+          </div>
+        `;
+
+        const sections = [];
+        for (let t = focused.startTierIdx; t < TIER_ORDER.length; t++) {
+          const key = TIER_ORDER[t];
+          const entries = focused.tiersMap[key] || [];
+          if (entries.length > 0) {
+            sections.push(renderTierSection(key, entries));
+          }
+        }
+        if (focused.descendants.length > 0) {
+          sections.push(`
+            <div class="level-row" style="margin-bottom:0;align-items:flex-start;">
+              <div class="level-label desc-level-label">
+                <div class="level-dot"></div>
+                <div><strong>Generasi 0:</strong><span>Anak (Saya) &amp; Keturunan</span></div>
+              </div>
+              <div class="desc-section tree">
+                <ul>
+                  ${focused.descendants.map(node => renderDescNode(node, true)).join('')}
+                </ul>
+              </div>
+            </div>
+          `);
+        }
+        bodySections = sections.join('<div class="gen-divider" aria-hidden="true"></div>');
+      } else {
+        const tierSections = TIER_ORDER.map(key => {
+          const entries = (data[key] || []).map((item, idx) => ({ item, idx }));
+          return renderTierSection(key, entries);
+        });
+        bodySections = `
+          <!-- Generasi 7 Header -->
+          <div class="level-row tier-header-row">
+            <div class="level-label">
+              <div class="level-dot"></div>
+              <div><strong>Generasi 7:</strong><span>Gantung Siwur (Leluhur 7)</span></div>
+            </div>
+          </div>
+
+          <div class="gen-divider" aria-hidden="true"></div>
+
+          ${tierSections.join('<div class="gen-divider" aria-hidden="true"></div>')}
+
+          <div class="gen-divider" aria-hidden="true"></div>
+
+          <!-- Generasi 0 & Keturunan ke bawah -->
+          <div class="level-row" style="margin-bottom:0;align-items:flex-start;">
+            <div class="level-label desc-level-label">
+              <div class="level-dot"></div>
+              <div><strong>Generasi 0:</strong><span>Anak (Saya) &amp; Keturunan</span></div>
+            </div>
+            <div class="desc-section tree">
+              <ul>
+                ${data.descendants.map(node => renderDescNode(node, true)).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+
       chart.innerHTML = `
         <svg id="treeLinesSvg" class="tree-lines-svg" aria-hidden="true"></svg>
         <svg id="treeDotsSvg" class="tree-dots-svg" aria-hidden="true"></svg>
 
         <div class="chart-header">
-          <h2 class="serif">POHON SILSILAH 7 GENERASI</h2>
-          <p>Dari Generasi 0 (Anak / Saya &amp; Keturunan) hingga Generasi 7 (Udeg-Udeg / Gantung Siwur)</p>
+          <h2 class="serif">${headerTitle}</h2>
+          <p>${headerSub}</p>
+          ${focusBannerHtml}
         </div>
 
-        <!-- Generasi 7 Header -->
-        <div class="level-row tier-header-row">
-          <div class="level-label">
-            <div class="level-dot"></div>
-            <div><strong>Generasi 7:</strong><span>Gantung Siwur (Leluhur 7)</span></div>
-          </div>
-        </div>
-
-        <div class="gen-divider" aria-hidden="true"></div>
-
-        <!-- Generasi 6: Udeg-Udeg -->
-        <div class="level-row tier-row">
-          <div class="level-label">
-            <div class="level-dot"></div>
-            <div><strong>Generasi 6:</strong><span>Udeg-Udeg (Leluhur 6)</span></div>
-          </div>
-          <div class="${data.g6.length > 8 ? 'nodes-row-wide' : 'nodes-grid cols-8'}">
-            ${data.g6.map((item, i) => renderAncestorCard('g6', i, item)).join('')}
-          </div>
-        </div>
-
-        <div class="gen-divider" aria-hidden="true"></div>
-
-        <!-- Generasi 5: Wareng -->
-        <div class="level-row tier-row">
-          <div class="level-label">
-            <div class="level-dot"></div>
-            <div><strong>Generasi 5:</strong><span>Wareng (Leluhur 5)</span></div>
-          </div>
-          <div class="${data.g5.length > 4 ? 'nodes-row-wide' : 'nodes-grid cols-4'}">
-            ${data.g5.map((item, i) => renderAncestorCard('g5', i, item)).join('')}
-          </div>
-        </div>
-
-        <div class="gen-divider" aria-hidden="true"></div>
-
-        <!-- Generasi 4: Canggah -->
-        <div class="level-row tier-row">
-          <div class="level-label">
-            <div class="level-dot"></div>
-            <div><strong>Generasi 4:</strong><span>Canggah (Leluhur 4)</span></div>
-          </div>
-          <div class="${data.g4.length > 8 ? 'nodes-row-wide' : 'nodes-grid cols-8'}">
-            ${data.g4.map((item, i) => renderAncestorCard('g4', i, item)).join('')}
-          </div>
-        </div>
-
-        <div class="gen-divider" aria-hidden="true"></div>
-
-        <!-- Generasi 3: Buyut -->
-        <div class="level-row tier-row">
-          <div class="level-label">
-            <div class="level-dot"></div>
-            <div><strong>Generasi 3:</strong><span>Buyut (Leluhur 3)</span></div>
-          </div>
-          <div class="${data.g3.length > 8 ? 'nodes-row-wide' : 'nodes-grid cols-8'}">
-            ${data.g3.map((item, i) => renderAncestorCard('g3', i, item)).join('')}
-          </div>
-        </div>
-
-        <div class="gen-divider" aria-hidden="true"></div>
-
-        <!-- Generasi 2: Kakek & Nenek -->
-        <div class="level-row tier-row">
-          <div class="level-label">
-            <div class="level-dot"></div>
-            <div><strong>Generasi 2:</strong><span>Kakek &amp; Nenek</span></div>
-          </div>
-          <div class="${data.g2.length > 4 ? 'nodes-row-wide' : 'nodes-grid cols-4'}">
-            ${data.g2.map((item, i) => renderAncestorCard('g2', i, item)).join('')}
-          </div>
-        </div>
-
-        <div class="gen-divider" aria-hidden="true"></div>
-
-        <!-- Generasi 1: Orang Tua -->
-        <div class="level-row tier-row">
-          <div class="level-label">
-            <div class="level-dot"></div>
-            <div><strong>Generasi 1:</strong><span>Orang Tua</span></div>
-          </div>
-          <div class="${data.g1.length > 2 ? 'nodes-row-wide' : 'nodes-grid cols-2'}">
-            ${data.g1.map((item, i) => renderAncestorCard('g1', i, item)).join('')}
-          </div>
-        </div>
-
-        <div class="gen-divider" aria-hidden="true"></div>
-
-        <!-- Generasi 0 & Keturunan ke bawah -->
-        <div class="level-row" style="margin-bottom:0;align-items:flex-start;">
-          <div class="level-label desc-level-label">
-            <div class="level-dot"></div>
-            <div><strong>Generasi 0:</strong><span>Anak (Saya) &amp; Keturunan</span></div>
-          </div>
-          <div class="desc-section tree">
-            <ul>
-              ${data.descendants.map(node => renderDescNode(node, true)).join('')}
-            </ul>
-          </div>
-        </div>
+        ${bodySections}
       `;
 
       closeInfoPopover();
       document.getElementById('totalCount').textContent = countTotal();
+      renderNavDrawerLists();
       scheduleConnectorDraw();
+    }
+
+    // Navigation Drawer, Search & Kakek Tree Switcher
+    function openNavDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const btn = document.getElementById('menuToggleBtn');
+      if (!drawer || !backdrop) return;
+      renderNavDrawerLists();
+      drawer.classList.add('open');
+      backdrop.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      backdrop.setAttribute('aria-hidden', 'false');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeNavDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const btn = document.getElementById('menuToggleBtn');
+      if (!drawer || !backdrop) return;
+      drawer.classList.remove('open');
+      backdrop.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      backdrop.setAttribute('aria-hidden', 'true');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleNavDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      if (drawer && drawer.classList.contains('open')) closeNavDrawer();
+      else openNavDrawer();
+    }
+
+    function focusDrawerSearch() {
+      openNavDrawer();
+      const input = document.getElementById('drawerSearchInput');
+      if (input) {
+        input.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        setTimeout(() => input.focus(), 80);
+      }
+    }
+
+    function clearDrawerSearch() {
+      const input = document.getElementById('drawerSearchInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      renderDrawerSearchResults();
+    }
+
+    function selectFullTreeView() {
+      viewRoot = null;
+      closeNavDrawer();
+      renderChart();
+      const cw = document.querySelector('.canvas-wrapper');
+      if (cw) cw.scrollLeft = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectAncestorView(groupKey, idx) {
+      if (!data[groupKey] || !data[groupKey][idx]) return;
+      viewRoot = { groupKey, idx };
+      closeNavDrawer();
+      renderChart();
+      const cw = document.querySelector('.canvas-wrapper');
+      if (cw) cw.scrollLeft = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function triggerImportJSON() {
+      const input = document.getElementById('importFile');
+      closeNavDrawer();
+      if (input) input.click();
+    }
+
+    function printChartFromDrawer() {
+      closeNavDrawer();
+      setTimeout(() => window.print(), 220);
+    }
+
+    function renderNavDrawerLists() {
+      const fullBtn = document.getElementById('navFullTreeBtn');
+      if (fullBtn) fullBtn.classList.toggle('active', !viewRoot);
+
+      const kakekWrap = document.getElementById('drawerKakekList');
+      if (kakekWrap) {
+        const g2Named = (data.g2 || [])
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => (item.name || '').trim() !== '');
+
+        if (g2Named.length === 0) {
+          kakekWrap.innerHTML = '<div class="drawer-empty-note">Belum ada nama pada Generasi 2 (Kakek &amp; Nenek).</div>';
+        } else {
+          kakekWrap.innerHTML = g2Named.map(({ item, idx }) => {
+            const isActive = viewRoot && viewRoot.groupKey === 'g2' && viewRoot.idx === idx;
+            const branchCount = countBranchMembers('g2', idx);
+            return `
+              <button type="button" class="drawer-item ${isActive ? 'active' : ''}" data-drawer-anc="g2:${idx}" onclick="selectAncestorView('g2', ${idx})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c-3.5 0-6-2.5-6-6a6 6 0 0 1 12 0c0 3.5-2.5 6-6 6Z"/></svg>
+                <span class="drawer-item-meta">
+                  <span>${escapeHtml(item.name)}</span>
+                  <span class="drawer-item-sub">${escapeHtml(item.role || 'Kakek / Nenek')}</span>
+                </span>
+                <span class="drawer-badge">${branchCount} turunan</span>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+
+      const upperWrap = document.getElementById('drawerUpperAncestorsList');
+      const upperCountEl = document.getElementById('drawerUpperCount');
+      if (upperWrap) {
+        const upperItems = [];
+        ['g3', 'g4', 'g5', 'g6'].forEach(key => {
+          (data[key] || []).forEach((item, idx) => {
+            if ((item.name || '').trim() !== '') {
+              upperItems.push({ key, idx, item });
+            }
+          });
+        });
+        if (upperCountEl) upperCountEl.textContent = String(upperItems.length);
+        if (upperItems.length === 0) {
+          upperWrap.innerHTML = '<div class="drawer-empty-note">Belum ada nama pada Generasi 3&ndash;6.</div>';
+        } else {
+          upperWrap.innerHTML = upperItems.map(({ key, idx, item }) => {
+            const isActive = viewRoot && viewRoot.groupKey === key && viewRoot.idx === idx;
+            const meta = TIER_META[key];
+            return `
+              <button type="button" class="drawer-item ${isActive ? 'active' : ''}" data-drawer-anc="${key}:${idx}" onclick="selectAncestorView('${key}', ${idx})">
+                <span class="drawer-item-meta">
+                  <span>${escapeHtml(item.name)}</span>
+                  <span class="drawer-item-sub">${escapeHtml(meta.gen)} &bull; ${escapeHtml(item.role || meta.title)}</span>
+                </span>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+
+      renderDrawerSearchResults();
+    }
+
+    function collectAllSearchableMembers() {
+      const results = [];
+      TIER_ORDER.forEach(key => {
+        const meta = TIER_META[key];
+        (data[key] || []).forEach((item, idx) => {
+          const name = (item.name || '').trim();
+          if (!name) return;
+          results.push({
+            type: 'anc',
+            groupKey: key,
+            idx,
+            name,
+            role: item.role || meta.title,
+            genLabel: meta.gen,
+            father: item.father || '',
+            mother: item.mother || ''
+          });
+        });
+      });
+
+      function walkDesc(list, depth) {
+        (list || []).forEach(node => {
+          const name = (node.name || '').trim();
+          if (name) {
+            results.push({
+              type: 'desc',
+              id: node.id,
+              name,
+              role: node.role || 'Keturunan',
+              genLabel: depth === 0 ? 'Generasi 0' : `Keturunan +${depth}`,
+              father: node.father || '',
+              mother: node.mother || ''
+            });
+          }
+          if (node.children && node.children.length > 0) {
+            walkDesc(node.children, depth + 1);
+          }
+        });
+      }
+      walkDesc(data.descendants, 0);
+      return results;
+    }
+
+    function renderDrawerSearchResults() {
+      const input = document.getElementById('drawerSearchInput');
+      const clearBtn = document.getElementById('drawerSearchClearBtn');
+      const wrap = document.getElementById('drawerSearchResults');
+      if (!input || !wrap) return;
+
+      const q = input.value.trim().toLowerCase();
+      if (clearBtn) clearBtn.style.display = q ? 'inline-flex' : 'none';
+
+      if (!q) {
+        wrap.innerHTML = '<div class="drawer-empty-note">Ketik nama untuk mencari dan melompat ke kartu anggota.</div>';
+        return;
+      }
+
+      const matches = collectAllSearchableMembers().filter(m =>
+        m.name.toLowerCase().includes(q) ||
+        m.role.toLowerCase().includes(q)
+      );
+
+      if (matches.length === 0) {
+        wrap.innerHTML = `<div class="drawer-empty-note">Tidak ditemukan nama "${escapeHtml(input.value.trim())}".</div>`;
+        return;
+      }
+
+      wrap.innerHTML = matches.map(m => {
+        const actionAttr = m.type === 'anc'
+          ? `jumpToMember('anc', '${m.groupKey}', ${m.idx})`
+          : `jumpToMember('desc', '${escapeHtml(m.id)}')`;
+        return `
+          <button type="button" class="drawer-item" onclick="${actionAttr}">
+            <span class="drawer-item-meta">
+              <span>${escapeHtml(m.name)}</span>
+              <span class="drawer-item-sub">${escapeHtml(m.genLabel)} &bull; ${escapeHtml(m.role)}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function jumpToMember(type, keyOrId, idx) {
+      const selector = type === 'anc'
+        ? `[data-node-group="${CSS.escape(keyOrId)}"][data-node-idx="${Number(idx)}"]`
+        : `[data-desc-id="${CSS.escape(keyOrId)}"]`;
+
+      let targetEl = document.querySelector(selector);
+      if (!targetEl && viewRoot) {
+        viewRoot = null;
+        renderChart();
+        targetEl = document.querySelector(selector);
+      }
+      closeNavDrawer();
+      if (!targetEl) {
+        showToast('Kartu anggota tidak ditemukan.', 'error');
+        return;
+      }
+
+      document.querySelectorAll('.card.card-highlight').forEach(el => el.classList.remove('card-highlight'));
+      setTimeout(() => {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        targetEl.classList.add('card-highlight');
+        setTimeout(() => targetEl.classList.remove('card-highlight'), 2300);
+      }, 120);
     }
 
     // Tree Helpers
@@ -2567,6 +3271,7 @@
     window.addEventListener('scroll', positionInfoPopover, { passive: true });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        closeNavDrawer();
         closeInfoPopover();
         closePhotoModal();
         closeMemberModal();
@@ -2586,6 +3291,7 @@
     });
     window.addEventListener('load', scheduleConnectorDraw);
     window.addEventListener('beforeprint', () => {
+      closeNavDrawer();
       closeInfoPopover();
       const chart = document.getElementById('chart');
       const stage = document.getElementById('chartStage');
