@@ -1161,6 +1161,58 @@
       flex-shrink: 0;
     }
 
+    .drawer-kakek-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .drawer-check-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid #e2d5be;
+      background: #faf5eb;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .drawer-check-wrap:hover {
+      background: #f1e6d2;
+      border-color: var(--gold);
+    }
+
+    .drawer-checkbox {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .drawer-kakek-row .drawer-item {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .drawer-kakek-row.is-unchecked .drawer-item {
+      opacity: 0.6;
+    }
+
+    .tier-empty-note {
+      padding: 12px 16px;
+      border: 1px dashed #cbb799;
+      border-radius: 8px;
+      background: rgba(255, 253, 248, 0.72);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      text-align: center;
+      font-style: italic;
+    }
+
     .drawer-search-box {
       display: flex;
       align-items: center;
@@ -1508,7 +1560,10 @@
       </div>
 
       <div>
-        <div class="drawer-section-title">Pohon Silsilah Daftar Kakek (Gen 2)</div>
+        <div class="drawer-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>Pohon Silsilah Daftar Kakek (Gen 2)</span>
+          <span id="drawerKakekVisCount" class="drawer-badge">0/0</span>
+        </div>
         <div class="drawer-nav-list" id="drawerKakekList"></div>
         <details class="drawer-details" id="drawerUpperDetails" style="margin-top:8px;">
           <summary>
@@ -1530,6 +1585,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <span>Import JSON</span>
           </button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
           <button type="button" class="drawer-item" onclick="printChartFromDrawer()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
             <span>Cetak / PDF</span>
@@ -1557,13 +1613,6 @@
         <h1 class="serif">Silsilah 7 Generasi: Anak (Saya) hingga Udeg-Udeg / Gantung Siwur</h1>
         <p>Poster Silsilah Keluarga Klasik &bull; Tombol <strong>+</strong> Tambah Anak di Semua Generasi &bull; Garis Nasab Fleksibel &amp; Konsisten</p>
       </div>
-    </div>
-    <div class="toolbar">
-      <button type="button" class="btn-light" onclick="resetToExample()">Reset Contoh</button>
-      <button type="button" class="btn-light" onclick="exportJSON()">Export JSON</button>
-      <label class="btn-label btn-light" for="importFile">Import JSON</label>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
-      <button type="button" class="btn-gold" onclick="window.print()">Cetak / PDF</button>
     </div>
   </header>
 
@@ -1811,6 +1860,7 @@
 
     let data = loadData();
     let viewRoot = null;
+    let hiddenG2Indices = new Set();
     let pendingDelete = null;
     let currentPhotoData = '';
     let isCompressingPhoto = false;
@@ -2594,18 +2644,78 @@
       return total;
     }
 
-    function renderTierSection(key, entries) {
+    function getVisibleMainTreeData() {
+      const norm = s => String(s || '').trim().toLowerCase();
+      const g2List = data.g2 || [];
+      const g1List = data.g1 || [];
+      const descList = data.descendants || [];
+
+      const validHidden = new Set();
+      hiddenG2Indices.forEach(idx => {
+        if (g2List[idx] && norm(g2List[idx].name)) validHidden.add(idx);
+      });
+      hiddenG2Indices = validHidden;
+
+      const tierEntries = {};
+      ['g6', 'g5', 'g4', 'g3'].forEach(k => {
+        tierEntries[k] = (data[k] || []).map((item, idx) => ({ item, idx }));
+      });
+
+      if (hiddenG2Indices.size === 0) {
+        tierEntries.g2 = g2List.map((item, idx) => ({ item, idx }));
+        tierEntries.g1 = g1List.map((item, idx) => ({ item, idx }));
+        return { tierEntries, descendants: descList };
+      }
+
+      const allNamedG2 = new Set(g2List.map(item => norm(item.name)).filter(Boolean));
+      const g2Entries = [];
+      const visibleG2Names = new Set();
+      g2List.forEach((item, idx) => {
+        const nm = norm(item.name);
+        if (nm && hiddenG2Indices.has(idx)) return;
+        g2Entries.push({ item, idx });
+        if (nm) visibleG2Names.add(nm);
+      });
+      tierEntries.g2 = g2Entries;
+
+      const allNamedG1 = new Set(g1List.map(item => norm(item.name)).filter(Boolean));
+      const g1Entries = [];
+      const visibleG1Names = new Set();
+      g1List.forEach((item, idx) => {
+        const fn = norm(item.father);
+        const mn = norm(item.mother);
+        const linksToG2 = (fn && allNamedG2.has(fn)) || (mn && allNamedG2.has(mn));
+        const hasVisibleG2Parent = (fn && visibleG2Names.has(fn)) || (mn && visibleG2Names.has(mn));
+        if (linksToG2 && !hasVisibleG2Parent) return;
+        g1Entries.push({ item, idx });
+        if (norm(item.name)) visibleG1Names.add(norm(item.name));
+      });
+      tierEntries.g1 = g1Entries;
+
+      const visibleDesc = descList.filter(node => {
+        const fn = norm(node.father);
+        const mn = norm(node.mother);
+        const linksToG1 = (fn && allNamedG1.has(fn)) || (mn && allNamedG1.has(mn));
+        if (!linksToG1) return true;
+        return (fn && visibleG1Names.has(fn)) || (mn && visibleG1Names.has(mn));
+      });
+
+      return { tierEntries, descendants: visibleDesc };
+    }
+
+    function renderTierSection(key, entries, emptyNote = '') {
       const meta = TIER_META[key];
       const gridClass = entries.length > meta.wideThreshold ? 'nodes-row-wide' : `nodes-grid ${meta.colsClass}`;
+      const bodyHtml = entries.length > 0
+        ? `<div class="${gridClass}">${entries.map(({ item, idx }) => renderAncestorCard(key, idx, item)).join('')}</div>`
+        : `<div class="tier-empty-note">${emptyNote || 'Tidak ada anggota yang ditampilkan pada generasi ini.'}</div>`;
       return `
         <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>${escapeHtml(meta.gen)}:</strong><span>${escapeHtml(meta.title)}</span></div>
           </div>
-          <div class="${gridClass}">
-            ${entries.map(({ item, idx }) => renderAncestorCard(key, idx, item)).join('')}
-          </div>
+          ${bodyHtml}
         </div>
       `;
     }
@@ -2660,10 +2770,17 @@
         }
         bodySections = sections.join('<div class="gen-divider" aria-hidden="true"></div>');
       } else {
+        const visibleMain = getVisibleMainTreeData();
         const tierSections = TIER_ORDER.map(key => {
-          const entries = (data[key] || []).map((item, idx) => ({ item, idx }));
-          return renderTierSection(key, entries);
+          const note = key === 'g2'
+            ? 'Semua daftar kakek (Gen 2) sedang disembunyikan. Centang di menu sidebar untuk menampilkan kembali.'
+            : (key === 'g1' ? 'Tidak ada Orang Tua tampil karena jalur kakek di atasnya belum dicentang.' : '');
+          return renderTierSection(key, visibleMain.tierEntries[key], note);
         });
+        const descHtml = visibleMain.descendants.length > 0
+          ? `<div class="desc-section tree"><ul>${visibleMain.descendants.map(node => renderDescNode(node, true)).join('')}</ul></div>`
+          : `<div class="tier-empty-note" style="flex:1;">Tidak ada keturunan tampil karena jalur kakek belum dicentang di sidebar.</div>`;
+
         bodySections = `
           <!-- Generasi 7 Header -->
           <div class="level-row tier-header-row">
@@ -2685,11 +2802,7 @@
               <div class="level-dot"></div>
               <div><strong>Generasi 0:</strong><span>Anak (Saya) &amp; Keturunan</span></div>
             </div>
-            <div class="desc-section tree">
-              <ul>
-                ${data.descendants.map(node => renderDescNode(node, true)).join('')}
-              </ul>
-            </div>
+            ${descHtml}
           </div>
         `;
       }
@@ -2793,31 +2906,50 @@
       setTimeout(() => window.print(), 220);
     }
 
+    function toggleKakekVisibility(idx, isChecked) {
+      if (isChecked) hiddenG2Indices.delete(idx);
+      else hiddenG2Indices.add(idx);
+      if (viewRoot && viewRoot.groupKey === 'g2' && viewRoot.idx === idx && !isChecked) {
+        viewRoot = null;
+      }
+      renderChart();
+    }
+
     function renderNavDrawerLists() {
       const fullBtn = document.getElementById('navFullTreeBtn');
       if (fullBtn) fullBtn.classList.toggle('active', !viewRoot);
 
       const kakekWrap = document.getElementById('drawerKakekList');
+      const kakekVisCount = document.getElementById('drawerKakekVisCount');
       if (kakekWrap) {
         const g2Named = (data.g2 || [])
           .map((item, idx) => ({ item, idx }))
           .filter(({ item }) => (item.name || '').trim() !== '');
+
+        const checkedCount = g2Named.filter(({ idx }) => !hiddenG2Indices.has(idx)).length;
+        if (kakekVisCount) kakekVisCount.textContent = `${checkedCount}/${g2Named.length}`;
 
         if (g2Named.length === 0) {
           kakekWrap.innerHTML = '<div class="drawer-empty-note">Belum ada nama pada Generasi 2 (Kakek &amp; Nenek).</div>';
         } else {
           kakekWrap.innerHTML = g2Named.map(({ item, idx }) => {
             const isActive = viewRoot && viewRoot.groupKey === 'g2' && viewRoot.idx === idx;
+            const isChecked = !hiddenG2Indices.has(idx);
             const branchCount = countBranchMembers('g2', idx);
             return `
-              <button type="button" class="drawer-item ${isActive ? 'active' : ''}" data-drawer-anc="g2:${idx}" onclick="selectAncestorView('g2', ${idx})">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c-3.5 0-6-2.5-6-6a6 6 0 0 1 12 0c0 3.5-2.5 6-6 6Z"/></svg>
-                <span class="drawer-item-meta">
-                  <span>${escapeHtml(item.name)}</span>
-                  <span class="drawer-item-sub">${escapeHtml(item.role || 'Kakek / Nenek')}</span>
-                </span>
-                <span class="drawer-badge">${branchCount} turunan</span>
-              </button>
+              <div class="drawer-kakek-row ${isChecked ? '' : 'is-unchecked'}">
+                <label class="drawer-check-wrap" title="Centang untuk tampilkan di Pohon Silsilah Utama">
+                  <input type="checkbox" class="drawer-checkbox" data-kakek-check="${idx}" ${isChecked ? 'checked' : ''} onchange="toggleKakekVisibility(${idx}, this.checked)" aria-label="Tampilkan silsilah ${escapeHtml(item.name)} di pohon utama" />
+                </label>
+                <button type="button" class="drawer-item ${isActive ? 'active' : ''}" data-drawer-anc="g2:${idx}" onclick="selectAncestorView('g2', ${idx})">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c-3.5 0-6-2.5-6-6a6 6 0 0 1 12 0c0 3.5-2.5 6-6 6Z"/></svg>
+                  <span class="drawer-item-meta">
+                    <span>${escapeHtml(item.name)}</span>
+                    <span class="drawer-item-sub">${escapeHtml(item.role || 'Kakek / Nenek')}</span>
+                  </span>
+                  <span class="drawer-badge">${branchCount} turunan</span>
+                </button>
+              </div>
             `;
           }).join('');
         }
@@ -2944,8 +3076,9 @@
         : `[data-desc-id="${CSS.escape(keyOrId)}"]`;
 
       let targetEl = document.querySelector(selector);
-      if (!targetEl && viewRoot) {
+      if (!targetEl && (viewRoot || hiddenG2Indices.size > 0)) {
         viewRoot = null;
+        hiddenG2Indices.clear();
         renderChart();
         targetEl = document.querySelector(selector);
       }
@@ -3209,6 +3342,8 @@
     // Toolbar Actions
     function resetToExample() {
       data = JSON.parse(JSON.stringify(exampleData));
+      viewRoot = null;
+      hiddenG2Indices.clear();
       saveData();
       renderChart();
       showToast('Data berhasil direset ke contoh gambar.');
@@ -3234,6 +3369,8 @@
           const parsed = JSON.parse(ev.target.result);
           if (parsed && parsed.g1 && parsed.descendants) {
             data = normalizeData(parsed);
+            viewRoot = null;
+            hiddenG2Indices.clear();
             saveData();
             renderChart();
             showToast('Data JSON berhasil diimpor!');
