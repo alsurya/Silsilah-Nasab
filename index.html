@@ -514,10 +514,27 @@
 
     .card-actions {
       display: flex;
-      gap: 4px;
+      gap: 5px;
       margin-top: 7px;
       justify-content: center;
       flex-wrap: wrap;
+    }
+
+    .card-action-btn {
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-action-btn svg {
+      display: block;
+      flex-shrink: 0;
     }
 
     /* SVG Lineage Connectors Layer (Flexible & Consistent) */
@@ -1049,6 +1066,12 @@
         min-height: 28px;
         font-size: 0.71rem;
       }
+      .card-action-btn {
+        min-width: 30px;
+        height: 28px;
+        padding: 0 8px;
+        font-size: 1rem;
+      }
       .card-info-btn {
         width: 24px;
         height: 24px;
@@ -1146,7 +1169,7 @@
   <header>
     <div class="brand">
       <h1 class="serif">Silsilah 7 Generasi: Anak (Saya) hingga Udeg-Udeg / Gantung Siwur</h1>
-      <p>Poster Silsilah Keluarga Klasik &bull; Fitur <strong>+ Anak</strong> di Semua Generasi &bull; Garis Nasab Fleksibel &amp; Konsisten</p>
+      <p>Poster Silsilah Keluarga Klasik &bull; Tombol <strong>+</strong> Tambah Anak di Semua Generasi &bull; Garis Nasab Fleksibel &amp; Konsisten</p>
     </div>
     <div class="toolbar">
       <button type="button" class="btn-light" onclick="resetToExample()">Reset Contoh</button>
@@ -1159,7 +1182,7 @@
 
   <!-- Info Bar -->
   <div class="info-bar">
-    <span class="info-bar-hint"><strong>Petunjuk:</strong> Tekan <strong>(i)</strong> untuk detail anggota, atau <strong>+ Anak</strong> di generasi mana saja. Gunakan <strong>Fit</strong> untuk menyesuaikan layar.</span>
+    <span class="info-bar-hint"><strong>Petunjuk:</strong> Tekan <strong>(i)</strong> untuk detail anggota, <strong>+</strong> untuk tambah anak, atau ikon <strong>pena</strong> untuk edit. Gunakan <strong>Fit</strong> untuk menyesuaikan layar.</span>
     <div class="info-bar-right">
       <span class="info-stats">
         Total: <strong id="totalCount">0</strong> orang &bull;
@@ -1767,9 +1790,9 @@
             ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
           </div>
           <div class="card-actions">
-            <button type="button" class="btn-accent btn-sm" onclick="openAddFromAncestor('${groupKey}', ${idx})">+ Anak</button>
-            <button type="button" class="btn-light btn-sm" onclick="openEditAncestor('${groupKey}', ${idx})">Edit</button>
-            <button type="button" class="btn-danger btn-sm" onclick="askDeleteAncestor('${groupKey}', ${idx})" title="Hapus">&times;</button>
+            <button type="button" class="btn-accent btn-sm card-action-btn" onclick="openAddFromAncestor('${groupKey}', ${idx})" title="Tambah Anak" aria-label="Tambah Anak">+</button>
+            <button type="button" class="btn-light btn-sm card-action-btn" onclick="openEditAncestor('${groupKey}', ${idx})" title="Edit Anggota" aria-label="Edit Anggota"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+            <button type="button" class="btn-danger btn-sm card-action-btn" onclick="askDeleteAncestor('${groupKey}', ${idx})" title="Hapus" aria-label="Hapus">&times;</button>
           </div>
         </div>
       `;
@@ -1789,9 +1812,9 @@
               ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
             </div>
             <div class="card-actions">
-              <button type="button" class="btn-accent btn-sm" onclick="openAddFromDesc('${node.id}')">+ Anak</button>
-              <button type="button" class="btn-light btn-sm" onclick="openEditDesc('${node.id}')">Edit</button>
-              <button type="button" class="btn-danger btn-sm" onclick="askDeleteDesc('${node.id}')" title="Hapus">&times;</button>
+              <button type="button" class="btn-accent btn-sm card-action-btn" onclick="openAddFromDesc('${node.id}')" title="Tambah Anak" aria-label="Tambah Anak">+</button>
+              <button type="button" class="btn-light btn-sm card-action-btn" onclick="openEditDesc('${node.id}')" title="Edit Anggota" aria-label="Edit Anggota"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+              <button type="button" class="btn-danger btn-sm card-action-btn" onclick="askDeleteDesc('${node.id}')" title="Hapus" aria-label="Hapus">&times;</button>
             </div>
           </div>
           ${hasChildren ? `<ul>${node.children.map(ch => renderDescNode(ch, false)).join('')}</ul>` : ''}
