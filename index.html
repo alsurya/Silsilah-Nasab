@@ -331,6 +331,29 @@
       outline-offset: -4px;
     }
 
+    .card-photo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      margin: 2px auto 6px;
+      border: 2px solid var(--gold);
+      background: #efe6d5;
+      box-shadow: 0 2px 6px rgba(56, 41, 26, 0.16);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .card-photo:hover {
+      transform: scale(1.06);
+      box-shadow: 0 4px 10px rgba(56, 41, 26, 0.24);
+    }
+
+    .card.is-saya .card-photo {
+      border-color: #5c4328;
+    }
+
     .card-role {
       font-size: 0.67rem;
       font-weight: 700;
@@ -627,6 +650,74 @@
       border-top: 1px solid #e2d5be;
     }
 
+    .photo-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #f6f0e4;
+      border: 1.5px dashed #cbb799;
+      border-radius: 9px;
+    }
+
+    .photo-preview-frame {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--gold);
+      background: #efe6d5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      font-size: 1.5rem;
+    }
+
+    .photo-preview-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-upload-controls {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .photo-upload-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .photo-hint {
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    .photo-viewer-img {
+      width: 100%;
+      max-height: 65vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #f6f0e4;
+      border: 1px solid #d5c5ab;
+      display: block;
+    }
+
+    .photo-viewer-caption {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
     /* Toast */
     .toast-wrap {
       position: fixed;
@@ -742,6 +833,27 @@
         <div id="validationBox" class="validation-box"></div>
 
         <div class="form-group">
+          <label>Foto Profil (Opsional)</label>
+          <div class="photo-upload-box">
+            <div class="photo-preview-frame" id="photoPreviewFrame">
+              <img id="mPhotoPreview" alt="Pratinjau foto" style="display:none;" />
+              <svg id="mPhotoPlaceholder" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+              </svg>
+            </div>
+            <div class="photo-upload-controls">
+              <div class="photo-upload-actions">
+                <label class="btn-label btn-accent btn-sm" for="mPhotoInput" id="mPhotoBtnLabel">Unggah Foto</label>
+                <input type="file" id="mPhotoInput" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)" />
+                <button type="button" class="btn-danger btn-sm" id="mPhotoRemoveBtn" onclick="removePhoto()" style="display:none;">Hapus Foto</button>
+              </div>
+              <div class="photo-hint" id="mPhotoHint">JPG, PNG, atau WebP &bull; Otomatis dikompresi agar hemat penyimpanan lokal &amp; Cloud.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
           <label for="mRole">Peran / Sebutan</label>
           <input type="text" id="mRole" placeholder="Contoh: Buyut / Anak (Saya)" />
         </div>
@@ -793,6 +905,20 @@
           <button type="button" class="btn-light" onclick="closeDeleteModal()">Batal</button>
           <button type="button" class="btn-danger" id="confirmDeleteBtn">Ya, Hapus</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lihat Foto Besar -->
+  <div class="modal-overlay" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h2 id="photoModalTitle" class="serif">Foto Anggota</h2>
+        <button type="button" class="modal-close" onclick="closePhotoModal()" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <img id="photoModalImg" class="photo-viewer-img" alt="Foto anggota" />
+        <div id="photoModalCaption" class="photo-viewer-caption serif"></div>
       </div>
     </div>
   </div>
@@ -875,6 +1001,9 @@
 
     let data = loadData();
     let pendingDelete = null;
+    let currentPhotoData = '';
+    let isCompressingPhoto = false;
+    const DEFAULT_PHOTO_HINT = 'JPG, PNG, atau WebP • Otomatis dikompresi agar hemat penyimpanan lokal & Cloud.';
 
     function normalizeData(parsed) {
       if (!parsed) return JSON.parse(JSON.stringify(exampleData));
@@ -909,7 +1038,10 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       } catch (e) {
-        showToast('Gagal menyimpan ke localStorage.', 'error');
+        const msg = e && e.name === 'QuotaExceededError'
+          ? 'Penyimpanan lokal penuh. Hapus beberapa foto atau ekspor JSON terlebih dahulu.'
+          : 'Gagal menyimpan ke localStorage.';
+        showToast(msg, 'error');
       }
       if (window.simpanKeCloud) {
         window.simpanKeCloud(data);
@@ -973,6 +1105,122 @@
       return `${b || '?'} – ${d || 'Hidup'}`;
     }
 
+    function isSafePhotoUrl(url) {
+      if (typeof url !== 'string') return false;
+      const trimmed = url.trim();
+      return /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(trimmed) || /^https?:\/\//i.test(trimmed);
+    }
+
+    function updatePhotoPreview(dataUrl, hintText) {
+      const preview = document.getElementById('mPhotoPreview');
+      const placeholder = document.getElementById('mPhotoPlaceholder');
+      const removeBtn = document.getElementById('mPhotoRemoveBtn');
+      const btnLabel = document.getElementById('mPhotoBtnLabel');
+      const hint = document.getElementById('mPhotoHint');
+
+      if (dataUrl && isSafePhotoUrl(dataUrl)) {
+        preview.src = dataUrl;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+        removeBtn.style.display = 'inline-flex';
+        btnLabel.textContent = 'Ganti Foto';
+      } else {
+        preview.removeAttribute('src');
+        preview.style.display = 'none';
+        placeholder.style.display = 'block';
+        removeBtn.style.display = 'none';
+        btnLabel.textContent = 'Unggah Foto';
+      }
+      hint.textContent = hintText || DEFAULT_PHOTO_HINT;
+    }
+
+    function compressImageFile(file, maxSize = 240, quality = 0.76) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('File gambar rusak atau tidak didukung.'));
+          img.onload = () => {
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            if (!srcW || !srcH) {
+              reject(new Error('Dimensi gambar tidak valid.'));
+              return;
+            }
+            const side = Math.min(srcW, srcH);
+            const sx = (srcW - side) / 2;
+            const sy = (srcH - side) / 2;
+            const targetSize = Math.min(maxSize, side);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetSize;
+            canvas.height = targetSize;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, targetSize, targetSize);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, targetSize, targetSize);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Pilih file gambar (JPG, PNG, atau WebP).', 'error');
+        e.target.value = '';
+        return;
+      }
+
+      isCompressingPhoto = true;
+      updatePhotoPreview(currentPhotoData, 'Memproses dan mengompresi foto...');
+      try {
+        const compressed = await compressImageFile(file, 240, 0.76);
+        currentPhotoData = compressed;
+        const approxKb = Math.max(1, Math.round((compressed.length * 3) / 4 / 1024));
+        updatePhotoPreview(currentPhotoData, `Foto siap disimpan (~${approxKb} KB).`);
+      } catch (err) {
+        showToast(err.message || 'Gagal memproses foto.', 'error');
+        updatePhotoPreview(currentPhotoData, DEFAULT_PHOTO_HINT);
+      } finally {
+        isCompressingPhoto = false;
+        e.target.value = '';
+      }
+    }
+
+    function removePhoto() {
+      currentPhotoData = '';
+      const input = document.getElementById('mPhotoInput');
+      if (input) input.value = '';
+      updatePhotoPreview('', 'Foto akan dihapus saat data disimpan.');
+    }
+
+    function openPhotoViewerFromEl(el) {
+      const src = el.getAttribute('src') || '';
+      const caption = el.getAttribute('data-caption') || '';
+      if (!isSafePhotoUrl(src)) return;
+      document.getElementById('photoModalImg').src = src;
+      document.getElementById('photoModalCaption').textContent = caption;
+      document.getElementById('photoModal').classList.add('active');
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photoModal').classList.remove('active');
+      document.getElementById('photoModalImg').removeAttribute('src');
+    }
+
+    function renderCardPhoto(item) {
+      if (!isSafePhotoUrl(item.photo)) return '';
+      const alt = escapeHtml(item.name || item.role || 'Foto');
+      const caption = escapeHtml([item.name, item.role].filter(Boolean).join(' — '));
+      return `<img class="card-photo" src="${escapeHtml(item.photo)}" alt="${alt}" data-caption="${caption}" onclick="openPhotoViewerFromEl(this)" title="Klik untuk memperbesar foto" />`;
+    }
+
     function renderAncestorCard(groupKey, idx, item) {
       const hasName = item.name && item.name.trim() !== '';
       const dates = formatDates(item);
@@ -981,6 +1229,7 @@
       return `
         <div class="card">
           <div>
+            ${renderCardPhoto(item)}
             <div class="card-role">${escapeHtml(item.role || 'Leluhur')}</div>
             <div class="card-name serif ${hasName ? '' : 'empty'}">${hasName ? escapeHtml(item.name) : '.................'}</div>
             ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
@@ -1008,6 +1257,7 @@
         <li>
           <div class="card ${isTopGen0 ? 'is-saya' : ''}">
             <div>
+              ${renderCardPhoto(node)}
               <div class="card-role">${escapeHtml(node.role || 'Keturunan')}</div>
               <div class="card-name serif">${escapeHtml(node.name || '.................')}</div>
               ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
@@ -1190,6 +1440,8 @@
     function openEditAncestor(groupKey, idx) {
       const item = data[groupKey][idx];
       clearValidation();
+      currentPhotoData = isSafePhotoUrl(item.photo) ? item.photo : '';
+      updatePhotoPreview(currentPhotoData);
       document.getElementById('memberModalTitle').textContent = `Edit ${item.role || 'Leluhur'}`;
       document.getElementById('mMode').value = 'edit-anc';
       document.getElementById('mGroup').value = groupKey;
@@ -1210,6 +1462,8 @@
       if (!parent || !info) return;
 
       clearValidation();
+      currentPhotoData = '';
+      updatePhotoPreview('');
       document.getElementById('memberModalTitle').textContent = `Tambah Anak ke ${info.label}`;
       document.getElementById('mMode').value = info.target === 'descendants' ? 'add-gen0' : 'add-anc';
       document.getElementById('mTargetGroup').value = info.target;
@@ -1234,6 +1488,8 @@
       const parent = findDesc(data.descendants, parentId);
       if (!parent) return;
       clearValidation();
+      currentPhotoData = '';
+      updatePhotoPreview('');
       document.getElementById('memberModalTitle').textContent = `Tambah Anak dari ${parent.name}`;
       document.getElementById('mMode').value = 'add-desc';
       document.getElementById('mParentId').value = parentId;
@@ -1251,6 +1507,8 @@
       const node = findDesc(data.descendants, nodeId);
       if (!node) return;
       clearValidation();
+      currentPhotoData = isSafePhotoUrl(node.photo) ? node.photo : '';
+      updatePhotoPreview(currentPhotoData);
       document.getElementById('memberModalTitle').textContent = `Edit: ${node.name}`;
       document.getElementById('mMode').value = 'edit-desc';
       document.getElementById('mNodeId').value = nodeId;
@@ -1266,11 +1524,18 @@
 
     function closeMemberModal() {
       document.getElementById('memberModal').classList.remove('active');
+      const input = document.getElementById('mPhotoInput');
+      if (input) input.value = '';
     }
 
     function saveMember(e) {
       e.preventDefault();
       clearValidation();
+
+      if (isCompressingPhoto) {
+        showToast('Tunggu sebentar, foto sedang diproses...', 'error');
+        return;
+      }
 
       const mode = document.getElementById('mMode').value;
       const role = document.getElementById('mRole').value.trim();
@@ -1279,6 +1544,7 @@
       const death = document.getElementById('mDeath').value.trim();
       const father = document.getElementById('mFather').value.trim();
       const mother = document.getElementById('mMother').value.trim();
+      const photo = isSafePhotoUrl(currentPhotoData) ? currentPhotoData : '';
 
       const errors = [];
       const bad = [];
@@ -1297,16 +1563,16 @@
       if (mode === 'edit-anc') {
         const g = document.getElementById('mGroup').value;
         const idx = Number(document.getElementById('mIndex').value);
-        data[g][idx] = { role, name, birth, death, father, mother };
+        data[g][idx] = { role, name, birth, death, father, mother, photo };
         showToast(`Data "${name}" berhasil diperbarui!`);
       } else if (mode === 'add-anc') {
         const tg = document.getElementById('mTargetGroup').value;
-        data[tg].push({ role, name, birth, death, father, mother });
+        data[tg].push({ role, name, birth, death, father, mother, photo });
         showToast(`Cabang "${name}" ditambahkan ke ${tg.toUpperCase()}!`);
       } else if (mode === 'add-gen0') {
         data.descendants.push({
           id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          role, name, birth, death, father, mother, children: []
+          role, name, birth, death, father, mother, photo, children: []
         });
         showToast(`"${name}" ditambahkan ke Generasi 0!`);
       } else if (mode === 'add-desc') {
@@ -1316,7 +1582,7 @@
           if (!p.children) p.children = [];
           p.children.push({
             id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            role, name, birth, death, father, mother, children: []
+            role, name, birth, death, father, mother, photo, children: []
           });
           showToast(`Anak "${name}" berhasil ditambahkan!`);
         }
@@ -1326,6 +1592,7 @@
         if (n) {
           n.role = role; n.name = name; n.birth = birth;
           n.death = death; n.father = father; n.mother = mother;
+          n.photo = photo;
           showToast(`Data "${name}" berhasil diperbarui!`);
         }
       }
@@ -1431,6 +1698,16 @@
     });
     document.getElementById('deleteModal').addEventListener('click', e => {
       if (e.target.id === 'deleteModal') closeDeleteModal();
+    });
+    document.getElementById('photoModal').addEventListener('click', e => {
+      if (e.target.id === 'photoModal') closePhotoModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closePhotoModal();
+        closeMemberModal();
+        closeDeleteModal();
+      }
     });
 
     renderChart();
