@@ -2,7 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#3e2d1c" />
   <title>Silsilah 7 Generasi: hingga Udeg-Udeg / Gantung Siwur</title>
   <style>
     :root {
@@ -28,15 +30,22 @@
       padding: 0;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       background-color: var(--bg);
       background-image: radial-gradient(rgba(122, 92, 58, 0.12) 0.85px, transparent 0.85px);
       background-size: 22px 22px;
       color: var(--ink);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .serif {
@@ -47,7 +56,7 @@
     header {
       background: linear-gradient(135deg, #3e2d1c 0%, #2a1e12 100%);
       color: #fdf8ef;
-      padding: 14px 22px;
+      padding: max(14px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) 14px max(22px, env(safe-area-inset-left));
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -57,16 +66,23 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
     }
 
+    .brand {
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+
     .brand h1 {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       color: #f4e2bc;
       letter-spacing: 0.3px;
+      line-height: 1.28;
     }
 
     .brand p {
       font-size: 0.78rem;
       color: #dfd1b8;
-      margin-top: 2px;
+      margin-top: 3px;
+      line-height: 1.35;
     }
 
     .toolbar {
@@ -79,17 +95,19 @@
     button, .btn-label {
       cursor: pointer;
       border: 1px solid var(--gold);
-      border-radius: 7px;
-      padding: 7px 12px;
+      border-radius: 8px;
+      padding: 8px 12px;
       font-size: 0.8rem;
       font-weight: 600;
-      transition: all 0.2s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
       font-family: inherit;
       white-space: nowrap;
+      touch-action: manipulation;
+      user-select: none;
     }
 
     .btn-gold {
@@ -127,36 +145,52 @@
     }
 
     .btn-sm {
-      padding: 4px 7px;
-      font-size: 0.68rem;
-      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.69rem;
+      border-radius: 6px;
+      min-height: 24px;
     }
 
-    /* Info Bar */
+    /* Info Bar & Zoom Controls */
     .info-bar {
-      background: rgba(255, 253, 248, 0.94);
+      background: rgba(255, 253, 248, 0.96);
       border-bottom: 1px solid #d5c5ab;
-      padding: 8px 22px;
-      font-size: 0.79rem;
+      padding: 8px max(22px, env(safe-area-inset-right)) 8px max(22px, env(safe-area-inset-left));
+      font-size: 0.78rem;
       color: var(--ink-muted);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 8px 14px;
     }
 
     .info-bar strong {
       color: var(--ink);
     }
 
+    .info-bar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-left: auto;
+    }
+
+    .info-stats {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
     .cloud-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       background: #efe6d5;
       color: #5c4328;
@@ -170,21 +204,78 @@
       color: #9b2226;
     }
 
-    /* Canvas Wrapper (Scrollable) */
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f6f0e4;
+      border: 1px solid #cbb799;
+      border-radius: 9px;
+      padding: 3px 4px;
+    }
+
+    .zoom-btn {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      min-height: 26px;
+      min-width: 28px;
+    }
+
+    .zoom-btn:hover {
+      background: #e9dec9;
+    }
+
+    .zoom-btn.active {
+      background: var(--accent);
+      color: #fffdf8;
+      border-color: var(--accent);
+    }
+
+    .zoom-readout {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink);
+      min-width: 44px;
+      text-align: center;
+      padding: 4px 6px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+    }
+
+    .zoom-readout:hover {
+      background: #e9dec9;
+    }
+
+    /* Canvas Wrapper (Unified 2D Scrollable Stage) */
     .canvas-wrapper {
       flex: 1;
       overflow: auto;
-      padding: 26px 18px 60px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 22px max(16px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       display: flex;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: flex-start;
+    }
+
+    .chart-stage {
+      position: relative;
+      flex: 0 0 auto;
+      margin: 0 auto;
     }
 
     .chart {
       position: relative;
-      width: 100%;
-      max-width: 1380px;
-      min-width: 1060px;
+      width: max-content;
+      min-width: 1120px;
+      max-width: none;
+      transform-origin: top left;
       background:
         radial-gradient(circle at 50% 45%, rgba(197, 164, 109, 0.14), transparent 68%),
         var(--paper);
@@ -192,19 +283,25 @@
       outline: 1px solid #e0d2ba;
       outline-offset: -8px;
       border-radius: 14px;
-      padding: 28px 26px 40px;
+      padding: 26px 24px 36px;
       box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 1280px) {
+      .chart {
+        min-width: 1260px;
+      }
     }
 
     .chart-header {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       padding-bottom: 12px;
       border-bottom: 1.5px solid rgba(154, 128, 98, 0.35);
     }
 
     .chart-header h2 {
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       color: var(--ink);
       letter-spacing: 0.8px;
     }
@@ -218,14 +315,14 @@
     /* Timeline Rows */
     .level-row {
       display: grid;
-      grid-template-columns: 175px 1fr;
+      grid-template-columns: 165px 1fr;
       align-items: center;
       margin-bottom: 16px;
       position: relative;
     }
 
     .level-row.tier-row {
-      margin-bottom: 28px;
+      margin-bottom: 30px;
     }
 
     .level-row.tier-header-row {
@@ -239,7 +336,7 @@
       height: 0;
       border: 0;
       border-top: 1px solid rgba(154, 128, 98, 0.34);
-      margin: 0 0 16px;
+      margin: 0 0 18px;
     }
 
     .level-label {
@@ -274,29 +371,28 @@
       color: var(--ink-muted);
     }
 
-    /* Ancestor Grids & Scrollable Horizontal Rows */
+    /* Ancestor Grids & Flexible Wide Rows (No Inner Clipping) */
     .nodes-grid {
       display: grid;
       gap: 10px;
       width: 100%;
     }
 
-    .cols-8 { grid-template-columns: repeat(8, minmax(105px, 1fr)); }
+    .cols-8 { grid-template-columns: repeat(8, minmax(112px, 1fr)); }
     .cols-4 { grid-template-columns: repeat(4, minmax(170px, 1fr)); }
     .cols-2 { grid-template-columns: repeat(2, minmax(240px, 1fr)); }
 
-    .nodes-row-scroll {
+    .nodes-row-wide {
       display: flex;
       flex-wrap: nowrap;
+      justify-content: center;
       gap: 10px;
       width: 100%;
-      overflow-x: auto;
-      padding-bottom: 6px;
     }
 
-    .nodes-row-scroll .card {
-      flex: 0 0 155px;
-      min-width: 155px;
+    .nodes-row-wide .card {
+      flex: 1 0 132px;
+      max-width: 190px;
     }
 
     /* Ornate Card */
@@ -307,7 +403,7 @@
       border: 1.5px solid var(--card-border);
       outline: 1px solid #d5c3a6;
       outline-offset: -4px;
-      border-radius: 7px;
+      border-radius: 8px;
       padding: 10px 8px 8px;
       text-align: center;
       min-height: 94px;
@@ -334,8 +430,8 @@
       position: absolute;
       top: 6px;
       right: 6px;
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
       padding: 0;
       border-radius: 50%;
       border: 1px solid #b59460;
@@ -415,26 +511,15 @@
       margin-top: 3px;
     }
 
-    .card-parents {
-      margin-top: 5px;
-      padding: 4px 5px;
-      background: rgba(122, 92, 58, 0.08);
-      border-radius: 4px;
-      font-size: 0.63rem;
-      line-height: 1.3;
-      color: var(--ink);
-      word-break: break-word;
-    }
-
     .card-actions {
       display: flex;
-      gap: 3px;
+      gap: 4px;
       margin-top: 7px;
       justify-content: center;
       flex-wrap: wrap;
     }
 
-    /* SVG Lineage Connectors Layer (Attached directly to cards) */
+    /* SVG Lineage Connectors Layer (Flexible & Consistent) */
     .tree-lines-svg,
     .tree-dots-svg {
       position: absolute;
@@ -456,13 +541,13 @@
     /* Descendants Branching Tree (Gen 0 ke bawah) */
     .desc-section {
       margin-top: 0;
-      overflow-x: auto;
-      padding: 0 6px 12px;
+      overflow: visible;
+      padding: 4px 6px 10px;
       position: relative;
     }
 
     .tree ul {
-      padding-top: 38px;
+      padding-top: 42px;
       position: relative;
       display: flex;
       justify-content: center;
@@ -478,15 +563,15 @@
       list-style: none;
       text-align: center;
       position: relative;
-      padding: 0 12px;
+      padding: 0 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
     .tree .card {
-      width: 210px;
-      min-width: 210px;
+      width: 205px;
+      min-width: 185px;
     }
 
     /* Modals */
@@ -835,8 +920,8 @@
     /* Toast */
     .toast-wrap {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      right: max(18px, env(safe-area-inset-right));
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -862,6 +947,150 @@
       color: #fff;
     }
 
+    .desc-level-label {
+      padding-top: 16px;
+    }
+
+    /* Responsive: Tablet, Smartphone & iPhone */
+    @media (max-width: 900px) {
+      header {
+        padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left));
+        gap: 10px;
+      }
+      .brand h1 {
+        font-size: 1.04rem;
+      }
+      .brand p {
+        font-size: 0.74rem;
+      }
+      .info-bar {
+        padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+      }
+      .canvas-wrapper {
+        padding: 14px max(10px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      }
+      .chart {
+        min-width: 920px;
+        padding: 20px 16px 28px;
+      }
+      .chart-header {
+        margin-bottom: 16px;
+      }
+      .chart-header h2 {
+        font-size: 1.15rem;
+      }
+      .level-row {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+        padding-left: 24px;
+      }
+      .level-row.tier-row {
+        margin-bottom: 26px;
+      }
+      .level-label {
+        margin-bottom: 10px;
+        padding-right: 0;
+        align-items: center;
+        gap: 8px;
+      }
+      .level-row.tier-header-row .level-label {
+        margin-bottom: 2px;
+      }
+      .level-label > div:not(.level-dot) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 6px;
+      }
+      .level-dot {
+        position: absolute;
+        left: 0;
+        top: 3px;
+        margin-top: 0;
+      }
+      .desc-level-label {
+        padding-top: 0;
+      }
+      .gen-divider {
+        margin: 0 0 14px 24px;
+        width: calc(100% - 24px);
+      }
+      .cols-8 { grid-template-columns: repeat(8, minmax(104px, 1fr)); }
+      .cols-4 { grid-template-columns: repeat(4, minmax(150px, 1fr)); }
+      .cols-2 { grid-template-columns: repeat(2, minmax(210px, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .toolbar {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .toolbar button,
+      .toolbar .btn-label {
+        width: 100%;
+        min-height: 38px;
+        padding: 8px 10px;
+        font-size: 0.78rem;
+      }
+      .info-bar-hint {
+        font-size: 0.74rem;
+        line-height: 1.35;
+      }
+      .info-bar-right {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+      }
+      .btn-sm {
+        padding: 5px 8px;
+        min-height: 28px;
+        font-size: 0.71rem;
+      }
+      .card-info-btn {
+        width: 24px;
+        height: 24px;
+        font-size: 0.78rem;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .form-group input {
+        font-size: 16px;
+        padding: 10px 12px;
+      }
+      .modal-footer {
+        flex-direction: column-reverse;
+      }
+      .modal-footer button {
+        width: 100%;
+        min-height: 42px;
+      }
+      .toast-wrap {
+        left: 12px;
+        right: 12px;
+        bottom: max(14px, env(safe-area-inset-bottom));
+      }
+      .toast {
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .info-popover {
+        left: 12px !important;
+        right: 12px !important;
+        top: auto !important;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        width: auto;
+        max-width: none;
+      }
+      .info-popover::before {
+        display: none;
+      }
+    }
+
     /* Print */
     @media print {
       header,
@@ -880,18 +1109,23 @@
       .canvas-wrapper {
         overflow: visible !important;
         padding: 0 !important;
+        display: block !important;
       }
-      .nodes-row-scroll {
-        overflow: visible !important;
-        flex-wrap: wrap !important;
+      .chart-stage {
+        width: auto !important;
+        height: auto !important;
       }
       .chart {
+        transform: none !important;
         min-width: 0 !important;
         width: 100% !important;
         max-width: none !important;
         border: 1px solid #cbb799 !important;
         box-shadow: none !important;
         padding: 14px !important;
+      }
+      .nodes-row-wide {
+        flex-wrap: wrap !important;
       }
       .card {
         box-shadow: none !important;
@@ -911,10 +1145,10 @@
   <header>
     <div class="brand">
       <h1 class="serif">Silsilah 7 Generasi: Anak (Saya) hingga Udeg-Udeg / Gantung Siwur</h1>
-      <p>Poster Silsilah Keluarga Klasik &bull; Fitur <strong>+ Anak</strong> di Semua Generasi &bull; Garis Nasab Tersambung Langsung</p>
+      <p>Poster Silsilah Keluarga Klasik &bull; Fitur <strong>+ Anak</strong> di Semua Generasi &bull; Garis Nasab Fleksibel &amp; Konsisten</p>
     </div>
     <div class="toolbar">
-      <button type="button" class="btn-light" onclick="resetToExample()">Reset Contoh Gambar</button>
+      <button type="button" class="btn-light" onclick="resetToExample()">Reset Contoh</button>
       <button type="button" class="btn-light" onclick="exportJSON()">Export JSON</button>
       <label class="btn-label btn-light" for="importFile">Import JSON</label>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
@@ -924,16 +1158,26 @@
 
   <!-- Info Bar -->
   <div class="info-bar">
-    <span><strong>Petunjuk:</strong> Hubungan orang tua &amp; anak ditampilkan melalui <strong>garis keturunan</strong> yang menempel langsung pada kartu. Tekan <strong>+ Anak</strong> di generasi mana saja untuk menambah cabang.</span>
-    <span>
-      Total Tercatat: <strong id="totalCount">0</strong> orang &bull;
-      <span id="cloudStatus" class="cloud-badge">&#9679; Menyambung ke Cloud...</span>
-    </span>
+    <span class="info-bar-hint"><strong>Petunjuk:</strong> Tekan <strong>(i)</strong> untuk detail anggota, atau <strong>+ Anak</strong> di generasi mana saja. Gunakan <strong>Fit</strong> untuk menyesuaikan layar.</span>
+    <div class="info-bar-right">
+      <span class="info-stats">
+        Total: <strong id="totalCount">0</strong> orang &bull;
+        <span id="cloudStatus" class="cloud-badge">&#9679; Menyambung ke Cloud...</span>
+      </span>
+      <div class="zoom-controls" role="group" aria-label="Kontrol zoom silsilah">
+        <button type="button" class="zoom-btn" id="zoomFitBtn" onclick="toggleFitZoom()" title="Sesuaikan lebar layar">Fit</button>
+        <button type="button" class="zoom-btn" onclick="stepZoom(-0.15)" aria-label="Perkecil" title="Perkecil">&minus;</button>
+        <button type="button" class="zoom-readout" id="zoomReadout" onclick="resetZoom()" title="Reset ke 100%">100%</button>
+        <button type="button" class="zoom-btn" onclick="stepZoom(0.15)" aria-label="Perbesar" title="Perbesar">+</button>
+      </div>
+    </div>
   </div>
 
   <!-- Main Scrollable Poster -->
   <div class="canvas-wrapper">
-    <div class="chart" id="chart"></div>
+    <div class="chart-stage" id="chartStage">
+      <div class="chart" id="chart"></div>
+    </div>
   </div>
 
   <!-- Modal Tambah / Edit (Validasi Mandatori) -->
@@ -1400,6 +1644,14 @@
         closeInfoPopover();
         return;
       }
+
+      if (window.innerWidth <= 540) {
+        pop.style.left = '';
+        pop.style.top = '';
+        pop.removeAttribute('data-placement');
+        return;
+      }
+
       const rect = activeInfoBtn.getBoundingClientRect();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -1639,17 +1891,81 @@
       return edges;
     }
 
-    function drawConnectorLines() {
+    let zoomMode = 'manual';
+    let currentScale = 1;
+
+    function updateZoomControlsUI() {
+      const fitBtn = document.getElementById('zoomFitBtn');
+      const readout = document.getElementById('zoomReadout');
+      if (fitBtn) fitBtn.classList.toggle('active', zoomMode === 'fit');
+      if (readout) readout.textContent = `${Math.round((currentScale || 1) * 100)}%`;
+    }
+
+    function applyChartScale() {
+      const wrapper = document.querySelector('.canvas-wrapper');
+      const stage = document.getElementById('chartStage');
+      const chart = document.getElementById('chart');
+      if (!wrapper || !stage || !chart) return;
+
+      const baseW = chart.offsetWidth;
+      const baseH = chart.offsetHeight;
+      if (!baseW || !baseH) return;
+
+      if (zoomMode === 'fit') {
+        const ws = getComputedStyle(wrapper);
+        const padX = (parseFloat(ws.paddingLeft) || 0) + (parseFloat(ws.paddingRight) || 0);
+        const availW = Math.max(240, wrapper.clientWidth - padX);
+        currentScale = Math.min(1, Math.max(0.28, availW / baseW));
+      } else {
+        currentScale = Math.min(1.45, Math.max(0.35, currentScale));
+      }
+
+      chart.style.transform = Math.abs(currentScale - 1) < 0.005 ? '' : `scale(${currentScale})`;
+      stage.style.width = `${Math.ceil(baseW * currentScale)}px`;
+      stage.style.height = `${Math.ceil(baseH * currentScale)}px`;
+      updateZoomControlsUI();
+    }
+
+    function toggleFitZoom() {
+      if (zoomMode === 'fit') {
+        zoomMode = 'manual';
+        currentScale = 1;
+      } else {
+        zoomMode = 'fit';
+      }
+      applyChartScale();
+      scheduleConnectorDraw();
+    }
+
+    function stepZoom(delta) {
+      zoomMode = 'manual';
+      currentScale = Math.round(Math.min(1.45, Math.max(0.35, currentScale + delta)) * 100) / 100;
+      applyChartScale();
+      scheduleConnectorDraw();
+    }
+
+    function resetZoom() {
+      zoomMode = 'manual';
+      currentScale = 1;
+      applyChartScale();
+      scheduleConnectorDraw();
+    }
+
+    function drawConnectorLines(scaleOverride) {
       const chart = document.getElementById('chart');
       const linesSvg = document.getElementById('treeLinesSvg');
       const dotsSvg = document.getElementById('treeDotsSvg');
       if (!chart || !linesSvg || !dotsSvg) return;
 
+      const s = typeof scaleOverride === 'number' ? scaleOverride : (currentScale || 1);
       const chartRect = chart.getBoundingClientRect();
-      const originX = chartRect.left + chart.clientLeft;
-      const originY = chartRect.top + chart.clientTop;
-      const w = Math.max(chart.scrollWidth, Math.ceil(chartRect.width));
-      const h = Math.max(chart.scrollHeight, Math.ceil(chartRect.height));
+      const cs = getComputedStyle(chart);
+      const borderL = parseFloat(cs.borderLeftWidth) || 0;
+      const borderT = parseFloat(cs.borderTopWidth) || 0;
+      const originX = chartRect.left + borderL * s;
+      const originY = chartRect.top + borderT * s;
+      const w = chart.clientWidth;
+      const h = chart.clientHeight;
 
       [linesSvg, dotsSvg].forEach(svg => {
         svg.setAttribute('width', String(w));
@@ -1658,33 +1974,35 @@
         svg.innerHTML = '';
       });
 
-      const strokeColor = getComputedStyle(document.documentElement).getPropertyValue('--line').trim() || '#4f3820';
+      const strokeColor = cs.getPropertyValue('--line').trim() || '#4f3820';
 
       function getCardRect(el) {
         if (!el) return null;
         const r = el.getBoundingClientRect();
-        const cx = r.left + r.width / 2 - originX;
-        const top = r.top - originY;
-        const bottom = r.bottom - originY;
-        const scroller = el.closest('.nodes-row-scroll, .desc-section');
-        if (scroller) {
-          const sr = scroller.getBoundingClientRect();
-          const minX = sr.left - originX + 1;
-          const maxX = sr.right - originX - 1;
-          if (cx < minX || cx > maxX) return null;
-        }
-        return { cx, top, bottom };
+        return {
+          cx: (r.left + r.width / 2 - originX) / s,
+          top: (r.top - originY) / s,
+          bottom: (r.bottom - originY) / s
+        };
       }
 
-      function addLine(d) {
+      function addPath(d) {
         linesSvg.appendChild(createSvgEl('path', {
           d,
           fill: 'none',
           stroke: strokeColor,
-          'stroke-width': 2.5,
+          'stroke-width': 2.35,
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round'
         }));
+      }
+
+      function addSmoothLink(x1, y1, cx1, cy1, cx2, cy2, x2, y2) {
+        if (Math.abs(x1 - x2) < 0.75) {
+          addPath(`M ${x1} ${y1} L ${x2} ${y2}`);
+        } else {
+          addPath(`M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`);
+        }
       }
 
       const drawnDots = new Set();
@@ -1702,26 +2020,53 @@
         }));
       }
 
-      function drawBus(parentRects, childRects, busY) {
+      function addJunctionDot(x, y) {
+        dotsSvg.appendChild(createSvgEl('circle', {
+          cx: x,
+          cy: y,
+          r: 4,
+          fill: '#fffdf8',
+          stroke: strokeColor,
+          'stroke-width': 2
+        }));
+      }
+
+      function drawFamilyLink(parentRects, childRects) {
         const pList = parentRects.filter(Boolean);
         const cList = childRects.filter(Boolean);
         if (pList.length === 0 || cList.length === 0) return;
 
-        const allXs = [...pList.map(r => r.cx), ...cList.map(r => r.cx)];
-        const minX = Math.min(...allXs);
-        const maxX = Math.max(...allXs);
+        if (pList.length === 1) {
+          const p = pList[0];
+          addDot(p.cx, p.bottom);
+          cList.forEach(c => {
+            const midY = Math.round((p.bottom + c.top) / 2);
+            addSmoothLink(p.cx, p.bottom - 1, p.cx, midY, c.cx, midY, c.cx, c.top + 1);
+            addDot(c.cx, c.top);
+          });
+          return;
+        }
+
+        const maxParentBottom = Math.max(...pList.map(p => p.bottom));
+        const minChildTop = Math.min(...cList.map(c => c.top));
+        let ux = pList.reduce((acc, p) => acc + p.cx, 0) / pList.length;
+        if (cList.length === 1 && Math.abs(ux - cList[0].cx) <= 3) {
+          ux = cList[0].cx;
+        }
+        const spanY = Math.max(22, minChildTop - maxParentBottom);
+        const uy = Math.round(maxParentBottom + spanY * 0.44);
 
         pList.forEach(p => {
-          addLine(`M ${p.cx} ${p.bottom - 1} L ${p.cx} ${busY}`);
+          const pyMid = Math.round((p.bottom + uy) / 2);
+          addSmoothLink(p.cx, p.bottom - 1, p.cx, pyMid, ux, pyMid, ux, uy);
           addDot(p.cx, p.bottom);
         });
 
-        if (maxX - minX > 0.5) {
-          addLine(`M ${minX} ${busY} L ${maxX} ${busY}`);
-        }
+        addJunctionDot(ux, uy);
 
         cList.forEach(c => {
-          addLine(`M ${c.cx} ${busY} L ${c.cx} ${c.top + 1}`);
+          const cyMid = Math.round((uy + c.top) / 2);
+          addSmoothLink(ux, uy, ux, cyMid, c.cx, cyMid, c.cx, c.top + 1);
           addDot(c.cx, c.top);
         });
       }
@@ -1741,11 +2086,6 @@
         const edges = buildTierEdges(pItems, cItems, ratio).filter(([pi, ci]) => pRects[pi] && cRects[ci]);
         if (edges.length === 0) return;
 
-        const maxParentBottom = Math.max(...edges.map(([pi]) => pRects[pi].bottom));
-        const minChildTop = Math.min(...edges.map(([, ci]) => cRects[ci].top));
-        const baseBusY = Math.round(maxParentBottom + 14);
-
-        // Group connected components so shared parent/child links form a single clean bus
         const adjP = new Map();
         const adjC = new Map();
         edges.forEach(([pi, ci]) => {
@@ -1788,25 +2128,11 @@
           components.push({ compP, compC });
         });
 
-        // Stagger horizontal bars slightly only when two distinct components overlap horizontally
-        const placedRanges = [];
         components.forEach(({ compP, compC }) => {
-          const pList = compP.map(i => pRects[i]);
-          const cList = compC.map(i => cRects[i]);
-          const xs = [...pList.map(r => r.cx), ...cList.map(r => r.cx)];
-          const minX = Math.min(...xs);
-          const maxX = Math.max(...xs);
-          let busY = baseBusY;
-          if (maxX - minX > 0.5) {
-            let tries = 0;
-            while (tries < 6 && placedRanges.some(rg => Math.abs(rg.y - busY) < 4 && !(maxX < rg.minX + 1 || minX > rg.maxX - 1))) {
-              tries++;
-              busY = baseBusY + (tries % 2 === 1 ? -5 * Math.ceil(tries / 2) : 5 * Math.ceil(tries / 2));
-              busY = Math.max(maxParentBottom + 5, Math.min(minChildTop - 5, busY));
-            }
-            placedRanges.push({ minX, maxX, y: busY });
-          }
-          drawBus(pList, cList, busY);
+          drawFamilyLink(
+            compP.map(i => pRects[i]),
+            compC.map(i => cRects[i])
+          );
         });
       }
 
@@ -1826,9 +2152,7 @@
               .map(ch => getCardRect(chart.querySelector(`[data-desc-id="${CSS.escape(ch.id)}"]`)))
               .filter(Boolean);
             if (pRect && cRects.length > 0) {
-              const minChildTop = Math.min(...cRects.map(c => c.top));
-              const busY = Math.round((pRect.bottom + minChildTop) / 2);
-              drawBus([pRect], cRects, busY);
+              drawFamilyLink([pRect], cRects);
             }
             drawDescTree(node.children);
           }
@@ -1837,21 +2161,16 @@
 
       drawDescTree(data.descendants);
 
-      // Draw continuous left timeline rail directly connecting all .level-dot centers
+      // Draw continuous left timeline rail connecting every .level-dot center
       const railDots = Array.from(chart.querySelectorAll('.level-dot'));
       if (railDots.length >= 2) {
-        const first = railDots[0].getBoundingClientRect();
-        const last = railDots[railDots.length - 1].getBoundingClientRect();
-        const rx = first.left + first.width / 2 - originX;
-        const ry1 = first.top + first.height / 2 - originY;
-        const ry2 = last.top + last.height / 2 - originY;
-        linesSvg.appendChild(createSvgEl('path', {
-          d: `M ${rx} ${ry1} L ${rx} ${ry2}`,
-          fill: 'none',
-          stroke: strokeColor,
-          'stroke-width': 2.5,
-          'stroke-linecap': 'round'
-        }));
+        const railD = railDots.map((dot, idx) => {
+          const r = dot.getBoundingClientRect();
+          const rx = (r.left + r.width / 2 - originX) / s;
+          const ry = (r.top + r.height / 2 - originY) / s;
+          return `${idx === 0 ? 'M' : 'L'} ${rx} ${ry}`;
+        }).join(' ');
+        addPath(railD);
       }
     }
 
@@ -1860,6 +2179,7 @@
       if (connectorRaf) cancelAnimationFrame(connectorRaf);
       connectorRaf = requestAnimationFrame(() => {
         connectorRaf = null;
+        applyChartScale();
         drawConnectorLines();
       });
     }
@@ -1891,7 +2211,7 @@
             <div class="level-dot"></div>
             <div><strong>Tingkat 6:</strong><span>Udeg-Udeg (Leluhur 6)</span></div>
           </div>
-          <div class="${data.g6.length > 8 ? 'nodes-row-scroll' : 'nodes-grid cols-8'}">
+          <div class="${data.g6.length > 8 ? 'nodes-row-wide' : 'nodes-grid cols-8'}">
             ${data.g6.map((item, i) => renderAncestorCard('g6', i, item)).join('')}
           </div>
         </div>
@@ -1904,7 +2224,7 @@
             <div class="level-dot"></div>
             <div><strong>Tingkat 5:</strong><span>Wareng (Leluhur 5)</span></div>
           </div>
-          <div class="${data.g5.length > 4 ? 'nodes-row-scroll' : 'nodes-grid cols-4'}">
+          <div class="${data.g5.length > 4 ? 'nodes-row-wide' : 'nodes-grid cols-4'}">
             ${data.g5.map((item, i) => renderAncestorCard('g5', i, item)).join('')}
           </div>
         </div>
@@ -1917,7 +2237,7 @@
             <div class="level-dot"></div>
             <div><strong>Tingkat 4:</strong><span>Canggah (Leluhur 4)</span></div>
           </div>
-          <div class="${data.g4.length > 8 ? 'nodes-row-scroll' : 'nodes-grid cols-8'}">
+          <div class="${data.g4.length > 8 ? 'nodes-row-wide' : 'nodes-grid cols-8'}">
             ${data.g4.map((item, i) => renderAncestorCard('g4', i, item)).join('')}
           </div>
         </div>
@@ -1930,7 +2250,7 @@
             <div class="level-dot"></div>
             <div><strong>Tingkat 3:</strong><span>Buyut (Leluhur 3)</span></div>
           </div>
-          <div class="${data.g3.length > 8 ? 'nodes-row-scroll' : 'nodes-grid cols-8'}">
+          <div class="${data.g3.length > 8 ? 'nodes-row-wide' : 'nodes-grid cols-8'}">
             ${data.g3.map((item, i) => renderAncestorCard('g3', i, item)).join('')}
           </div>
         </div>
@@ -1943,7 +2263,7 @@
             <div class="level-dot"></div>
             <div><strong>Tingkat 2:</strong><span>Kakek &amp; Nenek</span></div>
           </div>
-          <div class="${data.g2.length > 4 ? 'nodes-row-scroll' : 'nodes-grid cols-4'}">
+          <div class="${data.g2.length > 4 ? 'nodes-row-wide' : 'nodes-grid cols-4'}">
             ${data.g2.map((item, i) => renderAncestorCard('g2', i, item)).join('')}
           </div>
         </div>
@@ -1956,7 +2276,7 @@
             <div class="level-dot"></div>
             <div><strong>Tingkat 1:</strong><span>Orang Tua</span></div>
           </div>
-          <div class="${data.g1.length > 2 ? 'nodes-row-scroll' : 'nodes-grid cols-2'}">
+          <div class="${data.g1.length > 2 ? 'nodes-row-wide' : 'nodes-grid cols-2'}">
             ${data.g1.map((item, i) => renderAncestorCard('g1', i, item)).join('')}
           </div>
         </div>
@@ -1965,7 +2285,7 @@
 
         <!-- Generasi 0 & Keturunan ke bawah -->
         <div class="level-row" style="margin-bottom:0;align-items:flex-start;">
-          <div class="level-label" style="padding-top:16px;">
+          <div class="level-label desc-level-label">
             <div class="level-dot"></div>
             <div><strong>Generasi 0:</strong><span>Anak (Saya) &amp; Keturunan</span></div>
           </div>
@@ -1977,10 +2297,7 @@
         </div>
       `;
 
-      chart.querySelectorAll('.nodes-row-scroll, .desc-section').forEach(sc => {
-        sc.addEventListener('scroll', scheduleConnectorDraw, { passive: true });
-      });
-
+      closeInfoPopover();
       document.getElementById('totalCount').textContent = countTotal();
       scheduleConnectorDraw();
     }
@@ -2306,17 +2623,30 @@
       scheduleConnectorDraw();
       positionInfoPopover();
     });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        scheduleConnectorDraw();
+        positionInfoPopover();
+      }, 120);
+    });
     window.addEventListener('load', scheduleConnectorDraw);
     window.addEventListener('beforeprint', () => {
       closeInfoPopover();
-      drawConnectorLines();
+      const chart = document.getElementById('chart');
+      const stage = document.getElementById('chartStage');
+      if (chart) chart.style.transform = '';
+      if (stage) {
+        stage.style.width = '';
+        stage.style.height = '';
+      }
+      drawConnectorLines(1);
     });
     window.addEventListener('afterprint', scheduleConnectorDraw);
     if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(scheduleConnectorDraw);
       const chartEl = document.getElementById('chart');
-      if (chartEl) {
-        new ResizeObserver(scheduleConnectorDraw).observe(chartEl);
-      }
+      if (chartEl) ro.observe(chartEl);
+      if (canvasWrap) ro.observe(canvasWrap);
     }
 
     renderChart();
