@@ -150,6 +150,26 @@
       color: var(--ink);
     }
 
+    .cloud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #efe6d5;
+      color: #5c4328;
+    }
+    .cloud-badge.online {
+      background: #e6f4ea;
+      color: #1b4332;
+    }
+    .cloud-badge.offline {
+      background: #fdf2f2;
+      color: #9b2226;
+    }
+
     /* Canvas Wrapper (Scrollable) */
     .canvas-wrapper {
       flex: 1;
@@ -693,7 +713,10 @@
   <!-- Info Bar -->
   <div class="info-bar">
     <span><strong>Petunjuk:</strong> Tekan <strong>+ Anak</strong> pada kartu mana saja di <strong>semua generasi</strong> (Tingkat 6/Udeg-Udeg hingga Generasi 0 ke bawah) untuk menambah cabang ke samping.</span>
-    <span>Total Tercatat: <strong id="totalCount">0</strong> orang &bull; &#10003; Tersimpan otomatis di <code>localStorage</code></span>
+    <span>
+      Total Tercatat: <strong id="totalCount">0</strong> orang &bull;
+      <span id="cloudStatus" class="cloud-badge">&#9679; Menyambung ke Cloud...</span>
+    </span>
   </div>
 
   <!-- Main Scrollable Poster -->
@@ -853,12 +876,30 @@
     let data = loadData();
     let pendingDelete = null;
 
+    function normalizeData(parsed) {
+      if (!parsed) return JSON.parse(JSON.stringify(exampleData));
+      ['g6', 'g5', 'g4', 'g3', 'g2', 'g1', 'descendants'].forEach(k => {
+        if (!Array.isArray(parsed[k])) {
+          parsed[k] = parsed[k] ? Object.values(parsed[k]) : [];
+        }
+      });
+      function normalizeChildren(list) {
+        (list || []).forEach(n => {
+          if (!n.children) n.children = [];
+          else if (!Array.isArray(n.children)) n.children = Object.values(n.children);
+          normalizeChildren(n.children);
+        });
+      }
+      normalizeChildren(parsed.descendants);
+      return parsed;
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.g1 && parsed.descendants) return parsed;
+          if (parsed && parsed.g1 && parsed.descendants) return normalizeData(parsed);
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(exampleData));
@@ -870,7 +911,25 @@
       } catch (e) {
         showToast('Gagal menyimpan ke localStorage.', 'error');
       }
+      if (window.simpanKeCloud) {
+        window.simpanKeCloud(data);
+      }
     }
+
+    // Dipanggil oleh Firebase saat ada pembaruan dari perangkat lain
+    window.terimaDataCloud = function(cloudData) {
+      if (cloudData && cloudData.g1 && cloudData.descendants) {
+        data = normalizeData(cloudData);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+        renderChart();
+      }
+    };
+
+    window.getLocalData = function() {
+      return data;
+    };
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
@@ -1351,7 +1410,7 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed && parsed.g1 && parsed.descendants) {
-            data = parsed;
+            data = normalizeData(parsed);
             saveData();
             renderChart();
             showToast('Data JSON berhasil diimpor!');
@@ -1375,6 +1434,67 @@
     });
 
     renderChart();
+  </script>
+
+  <!-- Firebase Realtime Database Sync -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB_-hqFcIZhymAqGD8xK-0rjxj7s-lwRFw",
+      authDomain: "silsilah-nasab-keluarga.firebaseapp.com",
+      databaseURL: "https://silsilah-nasab-keluarga-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "silsilah-nasab-keluarga",
+      storageBucket: "silsilah-nasab-keluarga.firebasestorage.app",
+      messagingSenderId: "850263173261",
+      appId: "1:850263173261:web:90483d921e725c5b245ac4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const nasabRef = ref(db, "data_silsilah");
+    const badge = document.getElementById("cloudStatus");
+
+    function setBadge(text, state) {
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = "cloud-badge " + state;
+    }
+
+    // Simpan ke Firebase setiap ada perubahan
+    window.simpanKeCloud = function(dataObjek) {
+      set(nasabRef, dataObjek)
+        .then(() => {
+          setBadge("● Tersinkron ke Cloud", "online");
+        })
+        .catch((err) => {
+          console.error("Gagal simpan ke Firebase:", err);
+          setBadge("● Gagal sinkron (Mode Lokal)", "offline");
+        });
+    };
+
+    // Dengarkan perubahan real-time dari semua perangkat
+    onValue(
+      nasabRef,
+      (snapshot) => {
+        const dataCloud = snapshot.val();
+        if (dataCloud) {
+          window.terimaDataCloud(dataCloud);
+          setBadge("● Cloud Real-Time Aktif", "online");
+        } else {
+          // Jika database masih kosong, unggah data awal secara otomatis
+          const awal = window.getLocalData();
+          if (awal) {
+            window.simpanKeCloud(awal);
+          }
+        }
+      },
+      (error) => {
+        console.error("Firebase read error:", error);
+        setBadge("● Mode Lokal (Cek Rules Firebase)", "offline");
+      }
+    );
   </script>
 </body>
 </html>
