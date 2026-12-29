@@ -517,33 +517,6 @@
       color: var(--accent);
       margin-bottom: 3px;
       padding: 0 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-
-    .card-gender-tag {
-      font-size: 0.58rem;
-      font-weight: 700;
-      letter-spacing: 0.25px;
-      padding: 1px 5px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      line-height: 1.3;
-    }
-
-    .card-gender-tag.is-male {
-      background: #e6eef7;
-      color: #2c4a6b;
-      border: 1px solid #c3d5e8;
-    }
-
-    .card-gender-tag.is-female {
-      background: #f8e9ee;
-      color: #7c354c;
-      border: 1px solid #e5c3ce;
     }
 
     .card-name {
@@ -2301,13 +2274,6 @@
       positionInfoPopover();
     }
 
-    function renderGenderBadge(item) {
-      const g = getMemberGender(item);
-      if (!g) return '';
-      const cls = g === 'Pria' ? 'is-male' : 'is-female';
-      return `<span class="card-gender-tag ${cls}">${escapeHtml(g)}</span>`;
-    }
-
     function renderAncestorCard(groupKey, idx, item) {
       const hasName = item.name && item.name.trim() !== '';
       const dates = formatDates(item);
@@ -2317,7 +2283,7 @@
           <button type="button" class="card-info-btn" onclick="toggleInfoPopover(event, this)" aria-label="Lihat detail anggota" aria-expanded="false" title="Detail informasi anggota">i</button>
           <div>
             ${renderCardPhoto(item)}
-            <div class="card-role"><span>${escapeHtml(item.role || 'Leluhur')}</span>${renderGenderBadge(item)}</div>
+            <div class="card-role">${escapeHtml(item.role || 'Leluhur')}</div>
             <div class="card-name serif ${hasName ? '' : 'empty'}">${hasName ? escapeHtml(item.name) : '.................'}</div>
             ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
           </div>
@@ -2339,7 +2305,7 @@
             <button type="button" class="card-info-btn" onclick="toggleInfoPopover(event, this)" aria-label="Lihat detail anggota" aria-expanded="false" title="Detail informasi anggota">i</button>
             <div>
               ${renderCardPhoto(node)}
-              <div class="card-role"><span>${escapeHtml(node.role || 'Keturunan')}</span>${renderGenderBadge(node)}</div>
+              <div class="card-role">${escapeHtml(node.role || 'Keturunan')}</div>
               <div class="card-name serif">${escapeHtml(node.name || '.................')}</div>
               ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
             </div>
