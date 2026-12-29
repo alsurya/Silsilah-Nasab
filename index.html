@@ -1204,7 +1204,7 @@
     </div>
   </div>
 
-  <!-- Modal Tambah / Edit (Validasi Mandatori) -->
+  <!-- Modal Tambah / Edit Anggota -->
   <div class="modal-overlay" id="memberModal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
     <div class="modal">
       <div class="modal-head">
@@ -1264,13 +1264,13 @@
         </div>
 
         <div class="form-group">
-          <label for="mFather">Nama Ayah <span class="req">*</span> (Mandatori)</label>
-          <input type="text" id="mFather" placeholder="Wajib diisi" />
+          <label for="mFather">Nama Ayah (Opsional)</label>
+          <input type="text" id="mFather" placeholder="Opsional — kosongkan jika tidak ada" />
         </div>
 
         <div class="form-group">
-          <label for="mMother">Nama Ibu <span class="req">*</span> (Mandatori)</label>
-          <input type="text" id="mMother" placeholder="Wajib diisi" />
+          <label for="mMother">Nama Ibu (Opsional)</label>
+          <input type="text" id="mMother" placeholder="Opsional — kosongkan jika tidak ada" />
         </div>
 
         <div class="modal-footer">
@@ -1830,7 +1830,7 @@
       return el;
     }
 
-    function buildTierEdges(parentItems, childItems, ratio) {
+    function buildTierEdges(parentItems, childItems) {
       const norm = s => String(s || '').trim().toLowerCase();
       const parentByName = new Map();
       parentItems.forEach((p, idx) => {
@@ -1841,7 +1841,6 @@
       });
 
       const edgeSet = new Set();
-      const matchedParents = new Set();
       const edges = [];
 
       const addEdge = (pIdx, cIdx) => {
@@ -1853,63 +1852,17 @@
       };
 
       childItems.forEach((child, cIdx) => {
-        const hits = [];
-        [norm(child.father), norm(child.mother)].forEach(name => {
-          if (name && parentByName.has(name)) {
-            parentByName.get(name).forEach(pIdx => {
-              if (!hits.includes(pIdx)) hits.push(pIdx);
-            });
+        const fatherName = norm(child.father);
+        const motherName = norm(child.mother);
+        const parentNames = [];
+        if (fatherName) parentNames.push(fatherName);
+        if (motherName && motherName !== fatherName) parentNames.push(motherName);
+
+        parentNames.forEach(name => {
+          if (parentByName.has(name)) {
+            parentByName.get(name).forEach(pIdx => addEdge(pIdx, cIdx));
           }
         });
-
-        if (hits.length > 0) {
-          hits.forEach(pIdx => {
-            matchedParents.add(pIdx);
-            addEdge(pIdx, cIdx);
-          });
-          if (ratio === '2to1' && hits.length === 1) {
-            const p0 = hits[0];
-            const partner = p0 % 2 === 0 ? p0 + 1 : p0 - 1;
-            if (partner >= 0 && partner < parentItems.length && !norm(parentItems[partner].name)) {
-              addEdge(partner, cIdx);
-              matchedParents.add(partner);
-            }
-          }
-          return;
-        }
-
-        if (ratio === 'allToAll') {
-          parentItems.forEach((_, pIdx) => {
-            addEdge(pIdx, cIdx);
-            matchedParents.add(pIdx);
-          });
-        } else if (ratio === '2to1') {
-          const pA = Math.min(cIdx * 2, parentItems.length - 1);
-          const pB = cIdx * 2 + 1;
-          addEdge(pA, cIdx);
-          matchedParents.add(pA);
-          if (pB < parentItems.length) {
-            addEdge(pB, cIdx);
-            matchedParents.add(pB);
-          }
-        } else if (ratio === '1to2') {
-          const pIdx = Math.min(Math.floor(cIdx / 2), parentItems.length - 1);
-          addEdge(pIdx, cIdx);
-          matchedParents.add(pIdx);
-        } else {
-          const pIdx = Math.min(cIdx, parentItems.length - 1);
-          addEdge(pIdx, cIdx);
-          matchedParents.add(pIdx);
-        }
-      });
-
-      parentItems.forEach((p, pIdx) => {
-        if (matchedParents.has(pIdx) || childItems.length === 0) return;
-        let targetC = 0;
-        if (ratio === '2to1') targetC = Math.min(Math.floor(pIdx / 2), childItems.length - 1);
-        else if (ratio === '1to2') targetC = Math.min(pIdx * 2, childItems.length - 1);
-        else if (ratio === '1to1') targetC = Math.min(pIdx, childItems.length - 1);
-        addEdge(pIdx, targetC);
       });
 
       return edges;
@@ -2100,7 +2053,7 @@
         });
       }
 
-      function drawTier(parentKey, childKey, ratio) {
+      function drawTier(parentKey, childKey) {
         const pEls = Array.from(chart.querySelectorAll(`[data-node-group="${parentKey}"]`));
         const cEls = childKey === 'descendants'
           ? Array.from(chart.querySelectorAll('[data-desc-root="1"]'))
@@ -2112,52 +2065,27 @@
 
         const pRects = pEls.map(getCardRect);
         const cRects = cEls.map(getCardRect);
-        const edges = buildTierEdges(pItems, cItems, ratio).filter(([pi, ci]) => pRects[pi] && cRects[ci]);
+        const edges = buildTierEdges(pItems, cItems).filter(([pi, ci]) => pRects[pi] && cRects[ci]);
         if (edges.length === 0) return;
 
-        const adjP = new Map();
-        const adjC = new Map();
+        const parentsByChild = new Map();
         edges.forEach(([pi, ci]) => {
-          if (!adjP.has(pi)) adjP.set(pi, []);
-          adjP.get(pi).push(ci);
-          if (!adjC.has(ci)) adjC.set(ci, []);
-          adjC.get(ci).push(pi);
+          if (!parentsByChild.has(ci)) parentsByChild.set(ci, []);
+          const list = parentsByChild.get(ci);
+          if (!list.includes(pi)) list.push(pi);
         });
 
-        const seenP = new Set();
-        const seenC = new Set();
-        const components = [];
-
-        edges.forEach(([startP]) => {
-          if (seenP.has(startP)) return;
-          const compP = [];
-          const compC = [];
-          const queue = [{ type: 'p', idx: startP }];
-          seenP.add(startP);
-          while (queue.length > 0) {
-            const cur = queue.shift();
-            if (cur.type === 'p') {
-              compP.push(cur.idx);
-              (adjP.get(cur.idx) || []).forEach(ci => {
-                if (!seenC.has(ci)) {
-                  seenC.add(ci);
-                  queue.push({ type: 'c', idx: ci });
-                }
-              });
-            } else {
-              compC.push(cur.idx);
-              (adjC.get(cur.idx) || []).forEach(pi => {
-                if (!seenP.has(pi)) {
-                  seenP.add(pi);
-                  queue.push({ type: 'p', idx: pi });
-                }
-              });
-            }
+        const groups = new Map();
+        parentsByChild.forEach((pList, ci) => {
+          const sortedParents = [...pList].sort((a, b) => a - b);
+          const sig = sortedParents.join(',');
+          if (!groups.has(sig)) {
+            groups.set(sig, { compP: sortedParents, compC: [] });
           }
-          components.push({ compP, compC });
+          groups.get(sig).compC.push(ci);
         });
 
-        components.forEach(({ compP, compC }) => {
+        groups.forEach(({ compP, compC }) => {
           drawFamilyLink(
             compP.map(i => pRects[i]),
             compC.map(i => cRects[i])
@@ -2165,12 +2093,12 @@
         });
       }
 
-      drawTier('g6', 'g5', '2to1');
-      drawTier('g5', 'g4', '1to2');
-      drawTier('g4', 'g3', '1to1');
-      drawTier('g3', 'g2', '2to1');
-      drawTier('g2', 'g1', '2to1');
-      drawTier('g1', 'descendants', 'allToAll');
+      drawTier('g6', 'g5');
+      drawTier('g5', 'g4');
+      drawTier('g4', 'g3');
+      drawTier('g3', 'g2');
+      drawTier('g2', 'g1');
+      drawTier('g1', 'descendants');
 
       function drawDescTree(list) {
         (list || []).forEach(node => {
@@ -2475,8 +2403,6 @@
       const errors = [];
       const bad = [];
       if (!name) { errors.push('Nama Lengkap wajib diisi.'); bad.push('mName'); }
-      if (!father) { errors.push('Nama Ayah WAJIB diisi (mandatori).'); bad.push('mFather'); }
-      if (!mother) { errors.push('Nama Ibu WAJIB diisi (mandatori).'); bad.push('mMother'); }
 
       if (errors.length > 0) {
         const box = document.getElementById('validationBox');
