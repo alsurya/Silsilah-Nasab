@@ -225,15 +225,21 @@
     }
 
     .level-row.tier-row {
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
 
-    .level-row.tier-row-to-desc {
-      margin-bottom: 42px;
+    .level-row.tier-header-row {
+      margin-bottom: 12px;
     }
 
-    .level-row.gen-title-row {
-      margin-bottom: 10px;
+    .gen-divider {
+      position: relative;
+      z-index: 0;
+      width: 100%;
+      height: 0;
+      border: 0;
+      border-top: 1px solid rgba(154, 128, 98, 0.34);
+      margin: 0 0 16px;
     }
 
     .level-label {
@@ -266,26 +272,6 @@
     .level-label span {
       font-size: 0.74rem;
       color: var(--ink-muted);
-    }
-
-    .gen-title {
-      grid-column: 2;
-      justify-self: center;
-      text-align: center;
-      font-size: 0.62rem;
-      font-weight: 700;
-      letter-spacing: 0.25px;
-      color: var(--ink);
-      margin: 0 auto;
-      padding: 2px 7px;
-      background: var(--paper);
-      border: 1.5px solid #cbb799;
-      border-radius: 999px;
-      text-transform: uppercase;
-      position: relative;
-      z-index: 3;
-      box-shadow: 0 0 0 3px var(--paper);
-      white-space: nowrap;
     }
 
     /* Ancestor Grids & Scrollable Horizontal Rows */
@@ -1397,7 +1383,7 @@
         });
       }
 
-      function drawTier(parentKey, childKey, ratio, hasTitleBetween) {
+      function drawTier(parentKey, childKey, ratio) {
         const pEls = Array.from(chart.querySelectorAll(`[data-node-group="${parentKey}"]`));
         const cEls = childKey === 'descendants'
           ? Array.from(chart.querySelectorAll('[data-desc-root="1"]'))
@@ -1414,9 +1400,7 @@
 
         const maxParentBottom = Math.max(...edges.map(([pi]) => pRects[pi].bottom));
         const minChildTop = Math.min(...edges.map(([, ci]) => cRects[ci].top));
-        const baseBusY = hasTitleBetween
-          ? Math.round(maxParentBottom + 12)
-          : Math.round((maxParentBottom + minChildTop) / 2);
+        const baseBusY = Math.round(maxParentBottom + 14);
 
         // Group connected components so shared parent/child links form a single clean bus
         const adjP = new Map();
@@ -1483,12 +1467,12 @@
         });
       }
 
-      drawTier('g6', 'g5', '2to1', true);
-      drawTier('g5', 'g4', '1to2', true);
-      drawTier('g4', 'g3', '1to1', true);
-      drawTier('g3', 'g2', '2to1', true);
-      drawTier('g2', 'g1', '2to1', true);
-      drawTier('g1', 'descendants', 'allToAll', false);
+      drawTier('g6', 'g5', '2to1');
+      drawTier('g5', 'g4', '1to2');
+      drawTier('g4', 'g3', '1to1');
+      drawTier('g3', 'g2', '2to1');
+      drawTier('g2', 'g1', '2to1');
+      drawTier('g1', 'descendants', 'allToAll');
 
       function drawDescTree(list) {
         (list || []).forEach(node => {
@@ -1549,16 +1533,17 @@
         </div>
 
         <!-- Tingkat 7 Header -->
-        <div class="level-row has-rail gen-title-row">
+        <div class="level-row tier-header-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 7:</strong><span>Gantung Siwur (Leluhur 7)</span></div>
           </div>
-          <div class="gen-title serif">GENERASI 7: UDEG-UDEG / GANTUNG SIWUR</div>
         </div>
 
+        <div class="gen-divider" aria-hidden="true"></div>
+
         <!-- Tingkat 6: Udeg-Udeg -->
-        <div class="level-row has-rail tier-row">
+        <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 6:</strong><span>Udeg-Udeg (Leluhur 6)</span></div>
@@ -1568,10 +1553,10 @@
           </div>
         </div>
 
-        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 6: WARENG</div></div>
+        <div class="gen-divider" aria-hidden="true"></div>
 
         <!-- Tingkat 5: Wareng -->
-        <div class="level-row has-rail tier-row">
+        <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 5:</strong><span>Wareng (Leluhur 5)</span></div>
@@ -1581,10 +1566,10 @@
           </div>
         </div>
 
-        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 5: CANGGAH</div></div>
+        <div class="gen-divider" aria-hidden="true"></div>
 
         <!-- Tingkat 4: Canggah -->
-        <div class="level-row has-rail tier-row">
+        <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 4:</strong><span>Canggah (Leluhur 4)</span></div>
@@ -1594,10 +1579,10 @@
           </div>
         </div>
 
-        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 4: BUYUT</div></div>
+        <div class="gen-divider" aria-hidden="true"></div>
 
         <!-- Tingkat 3: Buyut -->
-        <div class="level-row has-rail tier-row">
+        <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 3:</strong><span>Buyut (Leluhur 3)</span></div>
@@ -1607,10 +1592,10 @@
           </div>
         </div>
 
-        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 3: KAKEK &amp; NENEK</div></div>
+        <div class="gen-divider" aria-hidden="true"></div>
 
         <!-- Tingkat 2: Kakek & Nenek -->
-        <div class="level-row has-rail tier-row">
+        <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 2:</strong><span>Kakek &amp; Nenek</span></div>
@@ -1620,10 +1605,10 @@
           </div>
         </div>
 
-        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 2: ORANG TUA</div></div>
+        <div class="gen-divider" aria-hidden="true"></div>
 
         <!-- Tingkat 1: Orang Tua -->
-        <div class="level-row has-rail tier-row-to-desc">
+        <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 1:</strong><span>Orang Tua</span></div>
@@ -1632,6 +1617,8 @@
             ${data.g1.map((item, i) => renderAncestorCard('g1', i, item)).join('')}
           </div>
         </div>
+
+        <div class="gen-divider" aria-hidden="true"></div>
 
         <!-- Generasi 0 & Keturunan ke bawah -->
         <div class="level-row" style="margin-bottom:0;align-items:flex-start;">
