@@ -10,7 +10,7 @@
       --paper: #fcf9f2;
       --ink: #38291a;
       --ink-muted: #6e5a44;
-      --line: #9a8062;
+      --line: #4f3820;
       --accent: #7a5c3a;
       --gold: #c5a46d;
       --gold-dark: #9e7e46;
@@ -224,15 +224,16 @@
       position: relative;
     }
 
-    .level-row.has-rail::before {
-      content: '';
-      position: absolute;
-      left: 7px;
-      top: 50%;
-      bottom: -36px;
-      width: 2px;
-      background: var(--line);
-      opacity: 0.65;
+    .level-row.tier-row {
+      margin-bottom: 24px;
+    }
+
+    .level-row.tier-row-to-desc {
+      margin-bottom: 42px;
+    }
+
+    .level-row.gen-title-row {
+      margin-bottom: 10px;
     }
 
     .level-label {
@@ -240,6 +241,8 @@
       align-items: flex-start;
       gap: 10px;
       padding-right: 12px;
+      position: relative;
+      z-index: 3;
     }
 
     .level-dot {
@@ -248,7 +251,7 @@
       border-radius: 50%;
       background: var(--accent);
       border: 2.5px solid var(--paper);
-      box-shadow: 0 0 0 1.5px var(--accent);
+      box-shadow: 0 0 0 1.5px var(--line);
       flex-shrink: 0;
       margin-top: 3px;
       z-index: 2;
@@ -267,13 +270,22 @@
 
     .gen-title {
       grid-column: 2;
+      justify-self: center;
       text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 0.35px;
       color: var(--ink);
-      margin: 4px 0 6px;
+      margin: 0 auto;
+      padding: 2px 9px;
+      background: var(--paper);
+      border: 1.5px solid #cbb799;
+      border-radius: 999px;
       text-transform: uppercase;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 0 0 3px var(--paper);
+      white-space: nowrap;
     }
 
     /* Ancestor Grids & Scrollable Horizontal Rows */
@@ -303,6 +315,8 @@
 
     /* Ornate Card */
     .card {
+      position: relative;
+      z-index: 3;
       background: var(--card-bg);
       border: 1.5px solid var(--card-border);
       outline: 1px solid #d5c3a6;
@@ -310,11 +324,11 @@
       border-radius: 7px;
       padding: 10px 8px 8px;
       text-align: center;
-      min-height: 108px;
+      min-height: 94px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 2px 6px rgba(62, 46, 30, 0.06);
+      box-shadow: 0 2px 6px rgba(62, 46, 30, 0.08);
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
@@ -402,50 +416,35 @@
       flex-wrap: wrap;
     }
 
-    /* Connectors between Ancestor Tiers */
-    .connector-wrap {
-      grid-column: 2;
-      height: 18px;
-      display: grid;
-      margin: 0 0 2px;
-    }
-
-    .conn-group {
-      position: relative;
+    /* SVG Lineage Connectors Layer (Attached directly to cards) */
+    .tree-lines-svg,
+    .tree-dots-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
       height: 100%;
+      pointer-events: none;
+      overflow: visible;
     }
 
-    .conn-group::before {
-      content: '';
-      position: absolute;
-      left: 25%;
-      right: 25%;
-      top: 0;
-      height: 9px;
-      border-left: 1.5px solid var(--line);
-      border-right: 1.5px solid var(--line);
-      border-bottom: 1.5px solid var(--line);
+    .tree-lines-svg {
+      z-index: 1;
     }
 
-    .conn-group::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 9px;
-      bottom: 0;
-      width: 1.5px;
-      background: var(--line);
+    .tree-dots-svg {
+      z-index: 4;
     }
 
     /* Descendants Branching Tree (Gen 0 ke bawah) */
     .desc-section {
-      margin-top: 10px;
+      margin-top: 0;
       overflow-x: auto;
-      padding: 6px 0 12px;
+      padding: 0 6px 12px;
+      position: relative;
     }
 
     .tree ul {
-      padding-top: 22px;
+      padding-top: 38px;
       position: relative;
       display: flex;
       justify-content: center;
@@ -461,61 +460,10 @@
       list-style: none;
       text-align: center;
       position: relative;
-      padding: 22px 10px 0 10px;
+      padding: 0 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-    }
-
-    .tree li::before,
-    .tree li::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      right: 50%;
-      border-top: 2px solid var(--line);
-      width: 50%;
-      height: 22px;
-    }
-
-    .tree li::after {
-      right: auto;
-      left: 50%;
-      border-left: 2px solid var(--line);
-    }
-
-    .tree li:only-child::after,
-    .tree li:only-child::before {
-      display: none;
-    }
-
-    .tree li:only-child {
-      padding-top: 0;
-    }
-
-    .tree li:first-child::before,
-    .tree li:last-child::after {
-      border: 0 none;
-    }
-
-    .tree li:last-child::before {
-      border-right: 2px solid var(--line);
-      border-radius: 0 7px 0 0;
-    }
-
-    .tree li:first-child::after {
-      border-radius: 7px 0 0 0;
-    }
-
-    .tree ul ul::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 50%;
-      border-left: 2px solid var(--line);
-      width: 0;
-      height: 22px;
-      transform: translateX(-1px);
     }
 
     .tree .card {
@@ -781,6 +729,11 @@
         box-shadow: none !important;
         break-inside: avoid;
       }
+      .tree-lines-svg,
+      .tree-dots-svg {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
   </style>
 </head>
@@ -790,7 +743,7 @@
   <header>
     <div class="brand">
       <h1 class="serif">Silsilah 7 Generasi: Anak (Saya) hingga Udeg-Udeg / Gantung Siwur</h1>
-      <p>Poster Silsilah Keluarga Klasik &bull; Fitur <strong>+ Anak</strong> di Semua Generasi &bull; Mandatori Ayah &amp; Ibu</p>
+      <p>Poster Silsilah Keluarga Klasik &bull; Fitur <strong>+ Anak</strong> di Semua Generasi &bull; Garis Nasab Tersambung Langsung</p>
     </div>
     <div class="toolbar">
       <button type="button" class="btn-light" onclick="resetToExample()">Reset Contoh Gambar</button>
@@ -803,7 +756,7 @@
 
   <!-- Info Bar -->
   <div class="info-bar">
-    <span><strong>Petunjuk:</strong> Tekan <strong>+ Anak</strong> pada kartu mana saja di <strong>semua generasi</strong> (Tingkat 6/Udeg-Udeg hingga Generasi 0 ke bawah) untuk menambah cabang ke samping.</span>
+    <span><strong>Petunjuk:</strong> Hubungan orang tua &amp; anak ditampilkan melalui <strong>garis keturunan</strong> yang menempel langsung pada kartu. Tekan <strong>+ Anak</strong> di generasi mana saja untuk menambah cabang.</span>
     <span>
       Total Tercatat: <strong id="totalCount">0</strong> orang &bull;
       <span id="cloudStatus" class="cloud-badge">&#9679; Menyambung ke Cloud...</span>
@@ -1224,22 +1177,14 @@
     function renderAncestorCard(groupKey, idx, item) {
       const hasName = item.name && item.name.trim() !== '';
       const dates = formatDates(item);
-      const hasParents = (item.father && item.father.trim()) || (item.mother && item.mother.trim());
 
       return `
-        <div class="card">
+        <div class="card" data-node-group="${groupKey}" data-node-idx="${idx}">
           <div>
             ${renderCardPhoto(item)}
             <div class="card-role">${escapeHtml(item.role || 'Leluhur')}</div>
             <div class="card-name serif ${hasName ? '' : 'empty'}">${hasName ? escapeHtml(item.name) : '.................'}</div>
             ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
-            ${hasParents ? `
-              <div class="card-parents">
-                ${item.father ? `<strong>A:</strong> ${escapeHtml(item.father)}` : ''}
-                ${item.father && item.mother ? '<br>' : ''}
-                ${item.mother ? `<strong>I:</strong> ${escapeHtml(item.mother)}` : ''}
-              </div>
-            ` : ''}
           </div>
           <div class="card-actions">
             <button type="button" class="btn-accent btn-sm" onclick="openAddFromAncestor('${groupKey}', ${idx})">+ Anak</button>
@@ -1255,16 +1200,12 @@
       const hasChildren = node.children && node.children.length > 0;
       return `
         <li>
-          <div class="card ${isTopGen0 ? 'is-saya' : ''}">
+          <div class="card ${isTopGen0 ? 'is-saya' : ''}" data-desc-id="${escapeHtml(node.id)}" ${isTopGen0 ? 'data-desc-root="1"' : ''}>
             <div>
               ${renderCardPhoto(node)}
               <div class="card-role">${escapeHtml(node.role || 'Keturunan')}</div>
               <div class="card-name serif">${escapeHtml(node.name || '.................')}</div>
               ${dates ? `<div class="card-dates">${escapeHtml(dates)}</div>` : ''}
-              <div class="card-parents">
-                <strong>A:</strong> ${escapeHtml(node.father || '-')}<br>
-                <strong>I:</strong> ${escapeHtml(node.mother || '-')}
-              </div>
             </div>
             <div class="card-actions">
               <button type="button" class="btn-accent btn-sm" onclick="openAddFromDesc('${node.id}')">+ Anak</button>
@@ -1277,29 +1218,339 @@
       `;
     }
 
-    function renderConnector(pairsCount) {
-      let groups = '';
-      for (let i = 0; i < pairsCount; i++) {
-        groups += `<div class="conn-group"></div>`;
+    function createSvgEl(tag, attrs) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
       }
-      return `
-        <div class="level-row" style="margin-bottom:4px;">
-          <div></div>
-          <div class="connector-wrap" style="grid-template-columns: repeat(${pairsCount}, 1fr);">${groups}</div>
-        </div>
-      `;
+      return el;
+    }
+
+    function buildTierEdges(parentItems, childItems, ratio) {
+      const norm = s => String(s || '').trim().toLowerCase();
+      const parentByName = new Map();
+      parentItems.forEach((p, idx) => {
+        const key = norm(p.name);
+        if (!key) return;
+        if (!parentByName.has(key)) parentByName.set(key, []);
+        parentByName.get(key).push(idx);
+      });
+
+      const edgeSet = new Set();
+      const matchedParents = new Set();
+      const edges = [];
+
+      const addEdge = (pIdx, cIdx) => {
+        if (pIdx < 0 || pIdx >= parentItems.length || cIdx < 0 || cIdx >= childItems.length) return;
+        const key = `${pIdx}:${cIdx}`;
+        if (edgeSet.has(key)) return;
+        edgeSet.add(key);
+        edges.push([pIdx, cIdx]);
+      };
+
+      childItems.forEach((child, cIdx) => {
+        const hits = [];
+        [norm(child.father), norm(child.mother)].forEach(name => {
+          if (name && parentByName.has(name)) {
+            parentByName.get(name).forEach(pIdx => {
+              if (!hits.includes(pIdx)) hits.push(pIdx);
+            });
+          }
+        });
+
+        if (hits.length > 0) {
+          hits.forEach(pIdx => {
+            matchedParents.add(pIdx);
+            addEdge(pIdx, cIdx);
+          });
+          if (ratio === '2to1' && hits.length === 1) {
+            const p0 = hits[0];
+            const partner = p0 % 2 === 0 ? p0 + 1 : p0 - 1;
+            if (partner >= 0 && partner < parentItems.length && !norm(parentItems[partner].name)) {
+              addEdge(partner, cIdx);
+              matchedParents.add(partner);
+            }
+          }
+          return;
+        }
+
+        if (ratio === 'allToAll') {
+          parentItems.forEach((_, pIdx) => {
+            addEdge(pIdx, cIdx);
+            matchedParents.add(pIdx);
+          });
+        } else if (ratio === '2to1') {
+          const pA = Math.min(cIdx * 2, parentItems.length - 1);
+          const pB = cIdx * 2 + 1;
+          addEdge(pA, cIdx);
+          matchedParents.add(pA);
+          if (pB < parentItems.length) {
+            addEdge(pB, cIdx);
+            matchedParents.add(pB);
+          }
+        } else if (ratio === '1to2') {
+          const pIdx = Math.min(Math.floor(cIdx / 2), parentItems.length - 1);
+          addEdge(pIdx, cIdx);
+          matchedParents.add(pIdx);
+        } else {
+          const pIdx = Math.min(cIdx, parentItems.length - 1);
+          addEdge(pIdx, cIdx);
+          matchedParents.add(pIdx);
+        }
+      });
+
+      parentItems.forEach((p, pIdx) => {
+        if (matchedParents.has(pIdx) || childItems.length === 0) return;
+        let targetC = 0;
+        if (ratio === '2to1') targetC = Math.min(Math.floor(pIdx / 2), childItems.length - 1);
+        else if (ratio === '1to2') targetC = Math.min(pIdx * 2, childItems.length - 1);
+        else if (ratio === '1to1') targetC = Math.min(pIdx, childItems.length - 1);
+        addEdge(pIdx, targetC);
+      });
+
+      return edges;
+    }
+
+    function drawConnectorLines() {
+      const chart = document.getElementById('chart');
+      const linesSvg = document.getElementById('treeLinesSvg');
+      const dotsSvg = document.getElementById('treeDotsSvg');
+      if (!chart || !linesSvg || !dotsSvg) return;
+
+      const chartRect = chart.getBoundingClientRect();
+      const originX = chartRect.left + chart.clientLeft;
+      const originY = chartRect.top + chart.clientTop;
+      const w = Math.max(chart.scrollWidth, Math.ceil(chartRect.width));
+      const h = Math.max(chart.scrollHeight, Math.ceil(chartRect.height));
+
+      [linesSvg, dotsSvg].forEach(svg => {
+        svg.setAttribute('width', String(w));
+        svg.setAttribute('height', String(h));
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        svg.innerHTML = '';
+      });
+
+      const strokeColor = getComputedStyle(document.documentElement).getPropertyValue('--line').trim() || '#4f3820';
+
+      function getCardRect(el) {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2 - originX;
+        const top = r.top - originY;
+        const bottom = r.bottom - originY;
+        const scroller = el.closest('.nodes-row-scroll, .desc-section');
+        if (scroller) {
+          const sr = scroller.getBoundingClientRect();
+          const minX = sr.left - originX + 1;
+          const maxX = sr.right - originX - 1;
+          if (cx < minX || cx > maxX) return null;
+        }
+        return { cx, top, bottom };
+      }
+
+      function addLine(d) {
+        linesSvg.appendChild(createSvgEl('path', {
+          d,
+          fill: 'none',
+          stroke: strokeColor,
+          'stroke-width': 2.5,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        }));
+      }
+
+      const drawnDots = new Set();
+      function addDot(x, y) {
+        const key = `${Math.round(x)}:${Math.round(y)}`;
+        if (drawnDots.has(key)) return;
+        drawnDots.add(key);
+        dotsSvg.appendChild(createSvgEl('circle', {
+          cx: x,
+          cy: y,
+          r: 3.5,
+          fill: strokeColor,
+          stroke: '#fffdf8',
+          'stroke-width': 1.2
+        }));
+      }
+
+      function drawBus(parentRects, childRects, busY) {
+        const pList = parentRects.filter(Boolean);
+        const cList = childRects.filter(Boolean);
+        if (pList.length === 0 || cList.length === 0) return;
+
+        const allXs = [...pList.map(r => r.cx), ...cList.map(r => r.cx)];
+        const minX = Math.min(...allXs);
+        const maxX = Math.max(...allXs);
+
+        pList.forEach(p => {
+          addLine(`M ${p.cx} ${p.bottom - 1} L ${p.cx} ${busY}`);
+          addDot(p.cx, p.bottom);
+        });
+
+        if (maxX - minX > 0.5) {
+          addLine(`M ${minX} ${busY} L ${maxX} ${busY}`);
+        }
+
+        cList.forEach(c => {
+          addLine(`M ${c.cx} ${busY} L ${c.cx} ${c.top + 1}`);
+          addDot(c.cx, c.top);
+        });
+      }
+
+      function drawTier(parentKey, childKey, ratio, hasTitleBetween) {
+        const pEls = Array.from(chart.querySelectorAll(`[data-node-group="${parentKey}"]`));
+        const cEls = childKey === 'descendants'
+          ? Array.from(chart.querySelectorAll('[data-desc-root="1"]'))
+          : Array.from(chart.querySelectorAll(`[data-node-group="${childKey}"]`));
+
+        const pItems = data[parentKey] || [];
+        const cItems = childKey === 'descendants' ? (data.descendants || []) : (data[childKey] || []);
+        if (pEls.length === 0 || cEls.length === 0) return;
+
+        const pRects = pEls.map(getCardRect);
+        const cRects = cEls.map(getCardRect);
+        const edges = buildTierEdges(pItems, cItems, ratio).filter(([pi, ci]) => pRects[pi] && cRects[ci]);
+        if (edges.length === 0) return;
+
+        const maxParentBottom = Math.max(...edges.map(([pi]) => pRects[pi].bottom));
+        const minChildTop = Math.min(...edges.map(([, ci]) => cRects[ci].top));
+        const baseBusY = hasTitleBetween
+          ? Math.round(maxParentBottom + 12)
+          : Math.round((maxParentBottom + minChildTop) / 2);
+
+        // Group connected components so shared parent/child links form a single clean bus
+        const adjP = new Map();
+        const adjC = new Map();
+        edges.forEach(([pi, ci]) => {
+          if (!adjP.has(pi)) adjP.set(pi, []);
+          adjP.get(pi).push(ci);
+          if (!adjC.has(ci)) adjC.set(ci, []);
+          adjC.get(ci).push(pi);
+        });
+
+        const seenP = new Set();
+        const seenC = new Set();
+        const components = [];
+
+        edges.forEach(([startP]) => {
+          if (seenP.has(startP)) return;
+          const compP = [];
+          const compC = [];
+          const queue = [{ type: 'p', idx: startP }];
+          seenP.add(startP);
+          while (queue.length > 0) {
+            const cur = queue.shift();
+            if (cur.type === 'p') {
+              compP.push(cur.idx);
+              (adjP.get(cur.idx) || []).forEach(ci => {
+                if (!seenC.has(ci)) {
+                  seenC.add(ci);
+                  queue.push({ type: 'c', idx: ci });
+                }
+              });
+            } else {
+              compC.push(cur.idx);
+              (adjC.get(cur.idx) || []).forEach(pi => {
+                if (!seenP.has(pi)) {
+                  seenP.add(pi);
+                  queue.push({ type: 'p', idx: pi });
+                }
+              });
+            }
+          }
+          components.push({ compP, compC });
+        });
+
+        // Stagger horizontal bars slightly only when two distinct components overlap horizontally
+        const placedRanges = [];
+        components.forEach(({ compP, compC }) => {
+          const pList = compP.map(i => pRects[i]);
+          const cList = compC.map(i => cRects[i]);
+          const xs = [...pList.map(r => r.cx), ...cList.map(r => r.cx)];
+          const minX = Math.min(...xs);
+          const maxX = Math.max(...xs);
+          let busY = baseBusY;
+          if (maxX - minX > 0.5) {
+            let tries = 0;
+            while (tries < 6 && placedRanges.some(rg => Math.abs(rg.y - busY) < 4 && !(maxX < rg.minX + 1 || minX > rg.maxX - 1))) {
+              tries++;
+              busY = baseBusY + (tries % 2 === 1 ? -5 * Math.ceil(tries / 2) : 5 * Math.ceil(tries / 2));
+              busY = Math.max(maxParentBottom + 5, Math.min(minChildTop - 5, busY));
+            }
+            placedRanges.push({ minX, maxX, y: busY });
+          }
+          drawBus(pList, cList, busY);
+        });
+      }
+
+      drawTier('g6', 'g5', '2to1', true);
+      drawTier('g5', 'g4', '1to2', true);
+      drawTier('g4', 'g3', '1to1', true);
+      drawTier('g3', 'g2', '2to1', true);
+      drawTier('g2', 'g1', '2to1', true);
+      drawTier('g1', 'descendants', 'allToAll', false);
+
+      function drawDescTree(list) {
+        (list || []).forEach(node => {
+          if (node.children && node.children.length > 0) {
+            const pEl = chart.querySelector(`[data-desc-id="${CSS.escape(node.id)}"]`);
+            const pRect = getCardRect(pEl);
+            const cRects = node.children
+              .map(ch => getCardRect(chart.querySelector(`[data-desc-id="${CSS.escape(ch.id)}"]`)))
+              .filter(Boolean);
+            if (pRect && cRects.length > 0) {
+              const minChildTop = Math.min(...cRects.map(c => c.top));
+              const busY = Math.round((pRect.bottom + minChildTop) / 2);
+              drawBus([pRect], cRects, busY);
+            }
+            drawDescTree(node.children);
+          }
+        });
+      }
+
+      drawDescTree(data.descendants);
+
+      // Draw continuous left timeline rail directly connecting all .level-dot centers
+      const railDots = Array.from(chart.querySelectorAll('.level-dot'));
+      if (railDots.length >= 2) {
+        const first = railDots[0].getBoundingClientRect();
+        const last = railDots[railDots.length - 1].getBoundingClientRect();
+        const rx = first.left + first.width / 2 - originX;
+        const ry1 = first.top + first.height / 2 - originY;
+        const ry2 = last.top + last.height / 2 - originY;
+        linesSvg.appendChild(createSvgEl('path', {
+          d: `M ${rx} ${ry1} L ${rx} ${ry2}`,
+          fill: 'none',
+          stroke: strokeColor,
+          'stroke-width': 2.5,
+          'stroke-linecap': 'round'
+        }));
+      }
+    }
+
+    let connectorRaf = null;
+    function scheduleConnectorDraw() {
+      if (connectorRaf) cancelAnimationFrame(connectorRaf);
+      connectorRaf = requestAnimationFrame(() => {
+        connectorRaf = null;
+        drawConnectorLines();
+      });
     }
 
     function renderChart() {
       const chart = document.getElementById('chart');
       chart.innerHTML = `
+        <svg id="treeLinesSvg" class="tree-lines-svg" aria-hidden="true"></svg>
+        <svg id="treeDotsSvg" class="tree-dots-svg" aria-hidden="true"></svg>
+
         <div class="chart-header">
           <h2 class="serif">POHON SILSILAH 7 GENERASI</h2>
           <p>Dari Generasi 0 (Anak / Saya &amp; Keturunan) hingga Tingkat 7 (Udeg-Udeg / Gantung Siwur)</p>
         </div>
 
         <!-- Tingkat 7 Header -->
-        <div class="level-row has-rail" style="margin-bottom:6px;">
+        <div class="level-row has-rail gen-title-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 7:</strong><span>Gantung Siwur (Leluhur 7)</span></div>
@@ -1308,7 +1559,7 @@
         </div>
 
         <!-- Tingkat 6: Udeg-Udeg -->
-        <div class="level-row has-rail">
+        <div class="level-row has-rail tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 6:</strong><span>Udeg-Udeg (Leluhur 6)</span></div>
@@ -1318,11 +1569,10 @@
           </div>
         </div>
 
-        ${renderConnector(4)}
-        <div class="level-row" style="margin-bottom:4px;"><div></div><div class="gen-title serif">GENERASI 6: WARENG</div></div>
+        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 6: WARENG</div></div>
 
         <!-- Tingkat 5: Wareng -->
-        <div class="level-row has-rail">
+        <div class="level-row has-rail tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 5:</strong><span>Wareng (Leluhur 5)</span></div>
@@ -1332,10 +1582,10 @@
           </div>
         </div>
 
-        <div class="level-row" style="margin-bottom:4px;"><div></div><div class="gen-title serif">GENERASI 5: CANGGAH</div></div>
+        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 5: CANGGAH</div></div>
 
         <!-- Tingkat 4: Canggah -->
-        <div class="level-row has-rail">
+        <div class="level-row has-rail tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 4:</strong><span>Canggah (Leluhur 4)</span></div>
@@ -1345,10 +1595,10 @@
           </div>
         </div>
 
-        <div class="level-row" style="margin-bottom:4px;"><div></div><div class="gen-title serif">GENERASI 4: BUYUT</div></div>
+        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 4: BUYUT</div></div>
 
         <!-- Tingkat 3: Buyut -->
-        <div class="level-row has-rail">
+        <div class="level-row has-rail tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 3:</strong><span>Buyut (Leluhur 3)</span></div>
@@ -1358,11 +1608,10 @@
           </div>
         </div>
 
-        ${renderConnector(4)}
-        <div class="level-row" style="margin-bottom:4px;"><div></div><div class="gen-title serif">GENERASI 3: KAKEK &amp; NENEK</div></div>
+        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 3: KAKEK &amp; NENEK</div></div>
 
         <!-- Tingkat 2: Kakek & Nenek -->
-        <div class="level-row has-rail">
+        <div class="level-row has-rail tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 2:</strong><span>Kakek &amp; Nenek</span></div>
@@ -1372,11 +1621,10 @@
           </div>
         </div>
 
-        ${renderConnector(2)}
-        <div class="level-row" style="margin-bottom:4px;"><div></div><div class="gen-title serif">GENERASI 2: ORANG TUA</div></div>
+        <div class="level-row gen-title-row"><div></div><div class="gen-title serif">GENERASI 2: ORANG TUA</div></div>
 
         <!-- Tingkat 1: Orang Tua -->
-        <div class="level-row has-rail">
+        <div class="level-row has-rail tier-row-to-desc">
           <div class="level-label">
             <div class="level-dot"></div>
             <div><strong>Tingkat 1:</strong><span>Orang Tua</span></div>
@@ -1385,8 +1633,6 @@
             ${data.g1.map((item, i) => renderAncestorCard('g1', i, item)).join('')}
           </div>
         </div>
-
-        ${renderConnector(1)}
 
         <!-- Generasi 0 & Keturunan ke bawah -->
         <div class="level-row" style="margin-bottom:0;align-items:flex-start;">
@@ -1402,7 +1648,12 @@
         </div>
       `;
 
+      chart.querySelectorAll('.nodes-row-scroll, .desc-section').forEach(sc => {
+        sc.addEventListener('scroll', scheduleConnectorDraw, { passive: true });
+      });
+
       document.getElementById('totalCount').textContent = countTotal();
+      scheduleConnectorDraw();
     }
 
     // Tree Helpers
@@ -1709,6 +1960,17 @@
         closeDeleteModal();
       }
     });
+
+    window.addEventListener('resize', scheduleConnectorDraw);
+    window.addEventListener('load', scheduleConnectorDraw);
+    window.addEventListener('beforeprint', drawConnectorLines);
+    window.addEventListener('afterprint', scheduleConnectorDraw);
+    if (typeof ResizeObserver !== 'undefined') {
+      const chartEl = document.getElementById('chart');
+      if (chartEl) {
+        new ResizeObserver(scheduleConnectorDraw).observe(chartEl);
+      }
+    }
 
     renderChart();
   </script>
