@@ -330,13 +330,45 @@
       outline-offset: -4px;
     }
 
-    .card-photo {
-      width: 58px;
-      height: 58px;
+    .card-info-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      padding: 0;
       border-radius: 50%;
+      border: 1px solid #b59460;
+      background: #f6f0e4;
+      color: var(--accent);
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-style: italic;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .card-info-btn:hover,
+    .card-info-btn.active {
+      background: var(--accent);
+      color: #fffdf8;
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    .card-photo {
+      width: 64px;
+      height: 64px;
+      border-radius: 11px;
       object-fit: cover;
       display: block;
-      margin: 2px auto 6px;
+      margin: 4px auto 6px;
       border: 2px solid var(--gold);
       background: #efe6d5;
       box-shadow: 0 2px 6px rgba(56, 41, 26, 0.16);
@@ -345,7 +377,7 @@
     }
 
     .card-photo:hover {
-      transform: scale(1.06);
+      transform: scale(1.05);
       box-shadow: 0 4px 10px rgba(56, 41, 26, 0.24);
     }
 
@@ -360,6 +392,7 @@
       letter-spacing: 0.4px;
       color: var(--accent);
       margin-bottom: 3px;
+      padding: 0 18px;
     }
 
     .card-name {
@@ -596,7 +629,7 @@
     .photo-preview-frame {
       width: 68px;
       height: 68px;
-      border-radius: 50%;
+      border-radius: 12px;
       overflow: hidden;
       flex-shrink: 0;
       border: 2px solid var(--gold);
@@ -637,7 +670,7 @@
       width: 100%;
       max-height: 65vh;
       object-fit: contain;
-      border-radius: 8px;
+      border-radius: 12px;
       background: #f6f0e4;
       border: 1px solid #d5c5ab;
       display: block;
@@ -649,6 +682,154 @@
       font-size: 0.9rem;
       font-weight: 700;
       color: var(--ink);
+    }
+
+    /* Info Popover */
+    .info-popover {
+      position: fixed;
+      z-index: 950;
+      width: 300px;
+      max-width: calc(100vw - 24px);
+      background: var(--paper);
+      border: 1.5px solid #b59460;
+      border-top: 4px solid var(--gold);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(34, 24, 14, 0.24);
+      display: none;
+      color: var(--ink);
+    }
+
+    .info-popover.active {
+      display: block;
+    }
+
+    .info-popover::before {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--paper);
+      border-left: 1.5px solid #b59460;
+      border-top: 1.5px solid #b59460;
+      left: var(--arrow-left, 24px);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    .info-popover[data-placement="bottom"]::before {
+      top: -7px;
+      background: #3e2d1c;
+      border-color: var(--gold);
+    }
+
+    .info-popover[data-placement="top"]::before {
+      bottom: -6px;
+      border-left: none;
+      border-top: none;
+      border-right: 1.5px solid #b59460;
+      border-bottom: 1.5px solid #b59460;
+    }
+
+    .info-popover-head {
+      background: #3e2d1c;
+      color: #f4e2bc;
+      padding: 8px 12px;
+      border-radius: 6px 6px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-popover-role {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .info-popover-close {
+      background: transparent;
+      border: none;
+      color: #f4e2bc;
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 0 3px;
+      cursor: pointer;
+    }
+
+    .info-popover-body {
+      padding: 12px;
+    }
+
+    .info-popover-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid #e2d5be;
+    }
+
+    .info-popover-photo-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--gold);
+      background: #efe6d5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+    }
+
+    .info-popover-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+
+    .info-popover-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .info-popover-name.empty {
+      color: #aa9880;
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    .info-popover-grid {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 5px 8px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .info-popover-label {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .info-popover-val {
+      color: var(--ink);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .info-popover-val.empty {
+      color: #9e8c74;
+      font-weight: 400;
+      font-style: italic;
     }
 
     /* Toast */
@@ -686,6 +867,8 @@
       header,
       .info-bar,
       .card-actions,
+      .card-info-btn,
+      .info-popover,
       .modal-overlay,
       .toast-wrap {
         display: none !important;
@@ -857,6 +1040,30 @@
       <div class="modal-body">
         <img id="photoModalImg" class="photo-viewer-img" alt="Foto anggota" />
         <div id="photoModalCaption" class="photo-viewer-caption serif"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popover Info Anggota -->
+  <div class="info-popover" id="infoPopover" role="dialog" aria-modal="false" aria-labelledby="infoPopoverRole" data-placement="bottom">
+    <div class="info-popover-head">
+      <span id="infoPopoverRole" class="info-popover-role">Detail Anggota</span>
+      <button type="button" class="info-popover-close" onclick="closeInfoPopover()" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="info-popover-body">
+      <div class="info-popover-top">
+        <div class="info-popover-photo-box" id="infoPopoverPhotoBox"></div>
+        <div id="infoPopoverName" class="info-popover-name serif"></div>
+      </div>
+      <div class="info-popover-grid">
+        <div class="info-popover-label">Lahir</div>
+        <div class="info-popover-val" id="infoPopoverBirth"></div>
+        <div class="info-popover-label">Wafat</div>
+        <div class="info-popover-val" id="infoPopoverDeath"></div>
+        <div class="info-popover-label">Nama Ayah</div>
+        <div class="info-popover-val" id="infoPopoverFather"></div>
+        <div class="info-popover-label">Nama Ibu</div>
+        <div class="info-popover-val" id="infoPopoverMother"></div>
       </div>
     </div>
   </div>
@@ -1159,12 +1366,147 @@
       return `<img class="card-photo" src="${escapeHtml(item.photo)}" alt="${alt}" data-caption="${caption}" onclick="openPhotoViewerFromEl(this)" title="Klik untuk memperbesar foto" />`;
     }
 
+    let activeInfoBtn = null;
+
+    function getMemberFromCardEl(card) {
+      if (!card) return null;
+      const g = card.getAttribute('data-node-group');
+      const idx = card.getAttribute('data-node-idx');
+      if (g && idx !== null && data[g]) {
+        return data[g][Number(idx)] || null;
+      }
+      const descId = card.getAttribute('data-desc-id');
+      if (descId) {
+        return findDesc(data.descendants, descId);
+      }
+      return null;
+    }
+
+    function setPopoverField(elId, val, fallback) {
+      const el = document.getElementById(elId);
+      const trimmed = String(val || '').trim();
+      if (trimmed) {
+        el.textContent = trimmed;
+        el.classList.remove('empty');
+      } else {
+        el.textContent = fallback;
+        el.classList.add('empty');
+      }
+    }
+
+    function positionInfoPopover() {
+      const pop = document.getElementById('infoPopover');
+      if (!pop || !pop.classList.contains('active') || !activeInfoBtn || !document.body.contains(activeInfoBtn)) {
+        closeInfoPopover();
+        return;
+      }
+      const rect = activeInfoBtn.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (rect.bottom < 0 || rect.top > vh || rect.right < 0 || rect.left > vw) {
+        closeInfoPopover();
+        return;
+      }
+
+      const popW = pop.offsetWidth || 300;
+      const popH = pop.offsetHeight || 220;
+      const margin = 10;
+      const gap = 8;
+
+      let left = rect.left + rect.width / 2 - popW / 2;
+      left = Math.max(margin, Math.min(vw - popW - margin, left));
+
+      let placement = 'bottom';
+      let top = rect.bottom + gap;
+      if (top + popH > vh - margin && rect.top - gap - popH >= margin) {
+        placement = 'top';
+        top = rect.top - gap - popH;
+      } else if (top + popH > vh - margin) {
+        top = Math.max(margin, vh - popH - margin);
+      }
+
+      const arrowLeft = Math.max(16, Math.min(popW - 24, rect.left + rect.width / 2 - left - 5));
+      pop.setAttribute('data-placement', placement);
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+      pop.style.setProperty('--arrow-left', `${Math.round(arrowLeft)}px`);
+    }
+
+    function closeInfoPopover() {
+      const pop = document.getElementById('infoPopover');
+      if (pop) pop.classList.remove('active');
+      if (activeInfoBtn) {
+        activeInfoBtn.classList.remove('active');
+        activeInfoBtn.setAttribute('aria-expanded', 'false');
+        activeInfoBtn = null;
+      }
+    }
+
+    function toggleInfoPopover(ev, btn) {
+      if (ev) ev.stopPropagation();
+      const pop = document.getElementById('infoPopover');
+      if (!pop || !btn) return;
+
+      if (activeInfoBtn === btn && pop.classList.contains('active')) {
+        closeInfoPopover();
+        return;
+      }
+
+      const card = btn.closest('.card');
+      const member = getMemberFromCardEl(card);
+      if (!member) return;
+
+      if (activeInfoBtn && activeInfoBtn !== btn) {
+        activeInfoBtn.classList.remove('active');
+        activeInfoBtn.setAttribute('aria-expanded', 'false');
+      }
+      activeInfoBtn = btn;
+      btn.classList.add('active');
+      btn.setAttribute('aria-expanded', 'true');
+
+      document.getElementById('infoPopoverRole').textContent = (member.role || 'Detail Anggota').trim();
+
+      const photoBox = document.getElementById('infoPopoverPhotoBox');
+      photoBox.innerHTML = '';
+      if (isSafePhotoUrl(member.photo)) {
+        const img = document.createElement('img');
+        img.src = member.photo;
+        img.alt = (member.name || member.role || 'Foto').trim();
+        img.setAttribute('data-caption', [member.name, member.role].filter(Boolean).join(' — '));
+        img.title = 'Klik untuk memperbesar foto';
+        img.onclick = function() {
+          openPhotoViewerFromEl(this);
+        };
+        photoBox.appendChild(img);
+      } else {
+        photoBox.innerHTML = `
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+          </svg>
+        `;
+      }
+
+      setPopoverField('infoPopoverName', member.name, 'Nama belum diisi');
+      setPopoverField('infoPopoverBirth', member.birth, 'Belum diisi');
+      const deathText = (member.death && member.death.trim())
+        ? member.death.trim()
+        : ((member.birth && member.birth.trim()) ? 'Masih hidup' : 'Belum diisi');
+      setPopoverField('infoPopoverDeath', deathText, 'Belum diisi');
+      setPopoverField('infoPopoverFather', member.father, 'Belum diisi');
+      setPopoverField('infoPopoverMother', member.mother, 'Belum diisi');
+
+      pop.classList.add('active');
+      positionInfoPopover();
+    }
+
     function renderAncestorCard(groupKey, idx, item) {
       const hasName = item.name && item.name.trim() !== '';
       const dates = formatDates(item);
 
       return `
         <div class="card" data-node-group="${groupKey}" data-node-idx="${idx}">
+          <button type="button" class="card-info-btn" onclick="toggleInfoPopover(event, this)" aria-label="Lihat detail anggota" aria-expanded="false" title="Detail informasi anggota">i</button>
           <div>
             ${renderCardPhoto(item)}
             <div class="card-role">${escapeHtml(item.role || 'Leluhur')}</div>
@@ -1186,6 +1528,7 @@
       return `
         <li>
           <div class="card ${isTopGen0 ? 'is-saya' : ''}" data-desc-id="${escapeHtml(node.id)}" ${isTopGen0 ? 'data-desc-root="1"' : ''}>
+            <button type="button" class="card-info-btn" onclick="toggleInfoPopover(event, this)" aria-label="Lihat detail anggota" aria-expanded="false" title="Detail informasi anggota">i</button>
             <div>
               ${renderCardPhoto(node)}
               <div class="card-role">${escapeHtml(node.role || 'Keturunan')}</div>
@@ -1939,17 +2282,35 @@
     document.getElementById('photoModal').addEventListener('click', e => {
       if (e.target.id === 'photoModal') closePhotoModal();
     });
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('infoPopover');
+      if (!pop || !pop.classList.contains('active')) return;
+      if (pop.contains(e.target) || e.target.closest('.card-info-btn')) return;
+      closeInfoPopover();
+    });
+    const canvasWrap = document.querySelector('.canvas-wrapper');
+    if (canvasWrap) {
+      canvasWrap.addEventListener('scroll', positionInfoPopover, { passive: true });
+    }
+    window.addEventListener('scroll', positionInfoPopover, { passive: true });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        closeInfoPopover();
         closePhotoModal();
         closeMemberModal();
         closeDeleteModal();
       }
     });
 
-    window.addEventListener('resize', scheduleConnectorDraw);
+    window.addEventListener('resize', () => {
+      scheduleConnectorDraw();
+      positionInfoPopover();
+    });
     window.addEventListener('load', scheduleConnectorDraw);
-    window.addEventListener('beforeprint', drawConnectorLines);
+    window.addEventListener('beforeprint', () => {
+      closeInfoPopover();
+      drawConnectorLines();
+    });
     window.addEventListener('afterprint', scheduleConnectorDraw);
     if (typeof ResizeObserver !== 'undefined') {
       const chartEl = document.getElementById('chart');
