@@ -2198,24 +2198,24 @@
 
         <div class="chart-header">
           <h2 class="serif">POHON SILSILAH 7 GENERASI</h2>
-          <p>Dari Generasi 0 (Anak / Saya &amp; Keturunan) hingga Tingkat 7 (Udeg-Udeg / Gantung Siwur)</p>
+          <p>Dari Generasi 0 (Anak / Saya &amp; Keturunan) hingga Generasi 7 (Udeg-Udeg / Gantung Siwur)</p>
         </div>
 
-        <!-- Tingkat 7 Header -->
+        <!-- Generasi 7 Header -->
         <div class="level-row tier-header-row">
           <div class="level-label">
             <div class="level-dot"></div>
-            <div><strong>Tingkat 7:</strong><span>Gantung Siwur (Leluhur 7)</span></div>
+            <div><strong>Generasi 7:</strong><span>Gantung Siwur (Leluhur 7)</span></div>
           </div>
         </div>
 
         <div class="gen-divider" aria-hidden="true"></div>
 
-        <!-- Tingkat 6: Udeg-Udeg -->
+        <!-- Generasi 6: Udeg-Udeg -->
         <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
-            <div><strong>Tingkat 6:</strong><span>Udeg-Udeg (Leluhur 6)</span></div>
+            <div><strong>Generasi 6:</strong><span>Udeg-Udeg (Leluhur 6)</span></div>
           </div>
           <div class="${data.g6.length > 8 ? 'nodes-row-wide' : 'nodes-grid cols-8'}">
             ${data.g6.map((item, i) => renderAncestorCard('g6', i, item)).join('')}
@@ -2224,11 +2224,11 @@
 
         <div class="gen-divider" aria-hidden="true"></div>
 
-        <!-- Tingkat 5: Wareng -->
+        <!-- Generasi 5: Wareng -->
         <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
-            <div><strong>Tingkat 5:</strong><span>Wareng (Leluhur 5)</span></div>
+            <div><strong>Generasi 5:</strong><span>Wareng (Leluhur 5)</span></div>
           </div>
           <div class="${data.g5.length > 4 ? 'nodes-row-wide' : 'nodes-grid cols-4'}">
             ${data.g5.map((item, i) => renderAncestorCard('g5', i, item)).join('')}
@@ -2237,11 +2237,11 @@
 
         <div class="gen-divider" aria-hidden="true"></div>
 
-        <!-- Tingkat 4: Canggah -->
+        <!-- Generasi 4: Canggah -->
         <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
-            <div><strong>Tingkat 4:</strong><span>Canggah (Leluhur 4)</span></div>
+            <div><strong>Generasi 4:</strong><span>Canggah (Leluhur 4)</span></div>
           </div>
           <div class="${data.g4.length > 8 ? 'nodes-row-wide' : 'nodes-grid cols-8'}">
             ${data.g4.map((item, i) => renderAncestorCard('g4', i, item)).join('')}
@@ -2250,11 +2250,11 @@
 
         <div class="gen-divider" aria-hidden="true"></div>
 
-        <!-- Tingkat 3: Buyut -->
+        <!-- Generasi 3: Buyut -->
         <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
-            <div><strong>Tingkat 3:</strong><span>Buyut (Leluhur 3)</span></div>
+            <div><strong>Generasi 3:</strong><span>Buyut (Leluhur 3)</span></div>
           </div>
           <div class="${data.g3.length > 8 ? 'nodes-row-wide' : 'nodes-grid cols-8'}">
             ${data.g3.map((item, i) => renderAncestorCard('g3', i, item)).join('')}
@@ -2263,11 +2263,11 @@
 
         <div class="gen-divider" aria-hidden="true"></div>
 
-        <!-- Tingkat 2: Kakek & Nenek -->
+        <!-- Generasi 2: Kakek & Nenek -->
         <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
-            <div><strong>Tingkat 2:</strong><span>Kakek &amp; Nenek</span></div>
+            <div><strong>Generasi 2:</strong><span>Kakek &amp; Nenek</span></div>
           </div>
           <div class="${data.g2.length > 4 ? 'nodes-row-wide' : 'nodes-grid cols-4'}">
             ${data.g2.map((item, i) => renderAncestorCard('g2', i, item)).join('')}
@@ -2276,11 +2276,11 @@
 
         <div class="gen-divider" aria-hidden="true"></div>
 
-        <!-- Tingkat 1: Orang Tua -->
+        <!-- Generasi 1: Orang Tua -->
         <div class="level-row tier-row">
           <div class="level-label">
             <div class="level-dot"></div>
-            <div><strong>Tingkat 1:</strong><span>Orang Tua</span></div>
+            <div><strong>Generasi 1:</strong><span>Orang Tua</span></div>
           </div>
           <div class="${data.g1.length > 2 ? 'nodes-row-wide' : 'nodes-grid cols-2'}">
             ${data.g1.map((item, i) => renderAncestorCard('g1', i, item)).join('')}
